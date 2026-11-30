@@ -179,6 +179,19 @@
       "unassigned": "Nenhuma programação atribuída",
       "resume": "Retomar agendamento",
       "failed": "Não é possível alterar o modo de aquecimento."
+    },
+    "tariffs": {
+      "title": "Tarifas",
+      "today": "Hoje",
+      "forecast": "Previsão",
+      "read_only": "Só de leitura",
+      "empty": "Não existem intervalos de tarifas disponíveis.",
+      "unavailable": "Dados de tarifas indisponíveis.",
+      "current_price": "Preço atual",
+      "daily_average": "Média diária",
+      "price": "Preço",
+      "current": "Atual",
+      "no_currency": "Moeda não configurada"
     }
   }
 }

@@ -48,6 +48,14 @@ room using them. Read-only users can view schedules but cannot assign or create 
 
 The room view uses the integration’s existing room and schedule endpoints; no backend change is required.
 
+## Read-only tariffs
+
+When the selected hub reports tariff data, a **Tariffs** button appears in the existing Schedules and Overview toolbar. It opens a read-only view in both the dashboard card and schedules panel, with **Today** and **Forecast** tabs, daily price timelines and an accessible list of interval times and prices. The current interval is highlighted and data refreshes with the hub. No additional card or configuration is needed.
+
+Times follow Home Assistant’s timezone and time-format preferences, including daylight-saving changes. Prices retain zero and negative values and use the currency supplied by the integration: Home Assistant’s currency by default, or the hub-specific **Configure → Tariffs → Currency override**. This changes currency labels, not exchange rates or prices. All tariff views remain read-only for administrators too.
+
+Requires the integration’s `wiser/tariffs` WebSocket endpoint (introduced in [PR #831](https://github.com/asantaga/wiserHomeAssistantPlatform/pull/831)). With older integration versions or hubs that provide no tariff data, the existing schedule views continue to work and the tariff button is hidden. Connection errors show a retry action; missing intervals have an explicit empty state.
+
 ## Configuration
 
 The visual editor provides hub, schedule, layout, appearance, and permission settings. Existing configuration keys remain supported.

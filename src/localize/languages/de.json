@@ -179,6 +179,19 @@
       "unassigned": "Kein Zeitplan zugeordnet",
       "resume": "Zeitplan fortsetzen",
       "failed": "Heizmodus konnte nicht geändert werden."
+    },
+    "tariffs": {
+      "title": "Tarife",
+      "today": "Heute",
+      "forecast": "Prognose",
+      "read_only": "Schreibgeschützt",
+      "empty": "Keine Tarifintervalle verfügbar.",
+      "unavailable": "Tarifdaten nicht verfügbar.",
+      "current_price": "Aktueller Preis",
+      "daily_average": "Tagesdurchschnitt",
+      "price": "Preis",
+      "current": "Aktuell",
+      "no_currency": "Währung nicht konfiguriert"
     }
   }
 }

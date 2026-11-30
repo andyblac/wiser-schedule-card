@@ -179,6 +179,19 @@
       "unassigned": "Ingen tidsplan tildelt",
       "resume": "Genoptag tidsplan",
       "failed": "Kan ikke ændre opvarmningstilstand."
+    },
+    "tariffs": {
+      "title": "Tariffer",
+      "today": "I dag",
+      "forecast": "Prognose",
+      "read_only": "Skrivebeskyttet",
+      "empty": "Ingen tarifintervaller tilgængelige.",
+      "unavailable": "Tarifdata er ikke tilgængelige.",
+      "current_price": "Aktuel pris",
+      "daily_average": "Dagsgennemsnit",
+      "price": "Pris",
+      "current": "Aktuel",
+      "no_currency": "Valuta er ikke konfigureret"
     }
   }
 }

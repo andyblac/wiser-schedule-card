@@ -179,6 +179,19 @@
       "unassigned": "Ingen tidsplan tildelt",
       "resume": "Gjenoppta tidsplanen",
       "failed": "Kan ikke endre varmemodus."
+    },
+    "tariffs": {
+      "title": "Tariffer",
+      "today": "I dag",
+      "forecast": "Prognose",
+      "read_only": "Skrivebeskyttet",
+      "empty": "Ingen tariffintervaller tilgjengelig.",
+      "unavailable": "Tariffdata er ikke tilgjengelig.",
+      "current_price": "Gjeldende pris",
+      "daily_average": "Dagsgjennomsnitt",
+      "price": "Pris",
+      "current": "Gjeldende",
+      "no_currency": "Valuta er ikke konfigurert"
     }
   }
 }

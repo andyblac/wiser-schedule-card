@@ -179,6 +179,19 @@
       "unassigned": "No schedule assigned",
       "resume": "Resume schedule",
       "failed": "Unable to change heating mode."
+    },
+    "tariffs": {
+      "title": "Tariffs",
+      "today": "Today",
+      "forecast": "Forecast",
+      "read_only": "Read-only",
+      "empty": "No tariff intervals available.",
+      "unavailable": "Tariff data unavailable.",
+      "current_price": "Current price",
+      "daily_average": "Daily average",
+      "price": "Price",
+      "current": "Current",
+      "no_currency": "Currency not configured"
     }
   }
 }

@@ -5,7 +5,7 @@ import { LitElement, html, css, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { SubscribeMixin } from '../components/subscribe-mixin';
 import { notifyViewReady } from '../components/view-ready';
-import { fetchScheduleById, fetchSchedules, showErrorDialog } from '../data/websockets';
+import { fetchScheduleById, fetchSchedules, fetchTariffs, showErrorDialog } from '../data/websockets';
 import { scheduleExportJson, scheduleExportName } from '../data/schedule-file';
 import { createZip } from '../data/zip';
 import { allow_edit } from '../helpers';
@@ -19,6 +19,7 @@ export class SchedulesHome extends SubscribeMixin(LitElement) {
   }
   @property({ attribute: false }) config!: WiserScheduleCardConfig;
   @state() private schedules: ScheduleListItem[] = [];
+  @state() private canShowTariffs = false;
   @state() private loading = true;
   @state() private exporting = false;
   @state() private error = '';
@@ -42,8 +43,14 @@ export class SchedulesHome extends SubscribeMixin(LitElement) {
     const request = ++this.request;
     this.error = '';
     try {
-      const schedules = await fetchSchedules(this.hass, this.config.hub);
-      if (request === this.request) this.schedules = [...schedules].sort((a, b) => a.Name.localeCompare(b.Name));
+      const [schedules, tariffs] = await Promise.all([
+        fetchSchedules(this.hass, this.config.hub),
+        fetchTariffs(this.hass, this.config.hub).catch(() => undefined),
+      ]);
+      if (request === this.request) {
+        this.canShowTariffs = !!tariffs?.available;
+        this.schedules = [...schedules].sort((a, b) => a.Name.localeCompare(b.Name));
+      }
     } catch (error) {
       if (request === this.request) this.error = (error as Error).message || this.localize('common.load_failed');
     } finally {
@@ -108,6 +115,7 @@ export class SchedulesHome extends SubscribeMixin(LitElement) {
           <wiser-home-navigation
             .hass=${this.hass}
             active="schedules"
+            .canShowTariffs=${this.canShowTariffs}
             .canAdd=${allow_edit(this.hass, this.config) && !this.loading && !this.error}
             .canExport=${allow_edit(this.hass, this.config) && !this.loading && !this.error && !this.exporting && this.schedules.length > 0}
             @exportAllSchedulesClick=${this.exportAllSchedules}

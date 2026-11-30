@@ -11,51 +11,58 @@ export class HomeNavigation extends LitElement {
     return localizeForHass(this.hass, key, search, replace);
   }
   @property({ attribute: false }) hass?: HomeAssistant;
+  @property({ type: Boolean }) canShowTariffs = false;
   @property() active = 'schedules';
   @property({ type: Boolean }) canAdd = false;
   @property({ type: Boolean }) canExport = false;
   render() {
-    return html`${['schedules', 'overview'].map(
-        (view) =>
-          html`<button
+    return html`${['schedules', 'overview', ...(this.canShowTariffs ? ['tariffs'] : [])].map(
+      (view) =>
+        html`<button
+          class="tool"
+          type="button"
+          title=${this.localize(view === 'tariffs' ? 'wiser.tariffs.title' : 'wiser.home.' + view)}
+          aria-label=${this.localize(view === 'tariffs' ? 'wiser.tariffs.title' : 'wiser.home.' + view)}
+          aria-pressed=${this.active === view}
+          @click=${() => this.dispatchEvent(new CustomEvent('home-view-changed', { detail: view, bubbles: true, composed: true }))}
+        >
+          <ha-icon
+            .icon=${view === 'tariffs' ? 'mdi:cash-clock' : view === 'schedules' ? 'mdi:calendar-clock' : 'mdi:view-dashboard-outline'}
+          ></ha-icon>
+        </button>`,
+    )}${
+      this.active === 'schedules'
+        ? html`<button
             class="tool"
             type="button"
-            title=${this.localize('wiser.home.' + view)}
-            aria-label=${this.localize('wiser.home.' + view)}
-            aria-pressed=${this.active === view}
-            @click=${() => this.dispatchEvent(new CustomEvent('home-view-changed', { detail: view, bubbles: true, composed: true }))}
-          >
-            <ha-icon .icon=${view === 'schedules' ? 'mdi:calendar-clock' : 'mdi:view-dashboard-outline'}></ha-icon>
-          </button>`,
-      )}${
-        this.active === 'schedules'
-          ? html`<button
-              class="tool"
-              type="button"
-              title=${this.localize('wiser.actions.export_all')}
-              aria-label=${this.localize('wiser.actions.export_all')}
-              ?disabled=${!this.canExport}
-              @click=${() => {
+            title=${this.localize('wiser.actions.export_all')}
+            aria-label=${this.localize('wiser.actions.export_all')}
+            ?disabled=${!this.canExport}
+            @click=${() => {
                 if (this.canExport)
                   this.dispatchEvent(new CustomEvent('exportAllSchedulesClick', { bubbles: true, composed: true }));
               }}
-            >
-              <ha-icon .icon=${'mdi:archive-arrow-down-outline'}></ha-icon>
-            </button>`
-          : ''
-      }<button
-        class="tool"
-        type="button"
-        title=${this.localize('wiser.actions.add_schedule')}
-        aria-label=${this.localize('wiser.actions.add_schedule')}
-        ?disabled=${!this.canAdd || this.active !== 'schedules'}
-        @click=${() => {
+          >
+            <ha-icon .icon=${'mdi:archive-arrow-down-outline'}></ha-icon>
+          </button>`
+        : ''
+    }${
+      this.active === 'tariffs'
+        ? ''
+        : html`<button
+            class="tool"
+            type="button"
+            title=${this.localize('wiser.actions.add_schedule')}
+            aria-label=${this.localize('wiser.actions.add_schedule')}
+            ?disabled=${!this.canAdd || this.active !== 'schedules'}
+            @click=${() => {
           if (this.canAdd && this.active === 'schedules')
             this.dispatchEvent(new CustomEvent('addScheduleClick', { bubbles: true, composed: true }));
         }}
-      >
-        <ha-icon .icon=${'mdi:plus'}></ha-icon>
-      </button>`;
+          >
+            <ha-icon .icon=${'mdi:plus'}></ha-icon>
+          </button>`
+    }`;
   }
   static styles = css`
     :host {

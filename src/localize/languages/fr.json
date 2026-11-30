@@ -179,6 +179,19 @@
       "unassigned": "Aucun planning attribué",
       "resume": "Reprendre le planning",
       "failed": "Impossible de changer le mode de chauffage."
+    },
+    "tariffs": {
+      "title": "Tarifs",
+      "today": "Aujourd’hui",
+      "forecast": "Prévisions",
+      "read_only": "Lecture seule",
+      "empty": "Aucun intervalle tarifaire disponible.",
+      "unavailable": "Données tarifaires indisponibles.",
+      "current_price": "Prix actuel",
+      "daily_average": "Moyenne quotidienne",
+      "price": "Prix",
+      "current": "Actuel",
+      "no_currency": "Devise non configurée"
     }
   }
 }

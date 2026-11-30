@@ -179,6 +179,19 @@
       "unassigned": "Geen schema toegewezen",
       "resume": "Hervat schema",
       "failed": "Kan de verwarmingsmodus niet wijzigen."
+    },
+    "tariffs": {
+      "title": "Tarieven",
+      "today": "Vandaag",
+      "forecast": "Verwachting",
+      "read_only": "Alleen-lezen",
+      "empty": "Geen tariefintervallen beschikbaar.",
+      "unavailable": "Tariefgegevens niet beschikbaar.",
+      "current_price": "Huidige prijs",
+      "daily_average": "Daggemiddelde",
+      "price": "Prijs",
+      "current": "Huidig",
+      "no_currency": "Valuta niet ingesteld"
     }
   }
 }

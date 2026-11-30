@@ -179,6 +179,19 @@
       "unassigned": "Inget schema tilldelat",
       "resume": "Återuppta schema",
       "failed": "Det går inte att ändra värmeläge."
+    },
+    "tariffs": {
+      "title": "Tariffer",
+      "today": "Idag",
+      "forecast": "Prognos",
+      "read_only": "Skrivskyddad",
+      "empty": "Inga tariffintervall tillgängliga.",
+      "unavailable": "Tariffdata är inte tillgängliga.",
+      "current_price": "Aktuellt pris",
+      "daily_average": "Dagsmedelvärde",
+      "price": "Pris",
+      "current": "Aktuell",
+      "no_currency": "Valuta är inte konfigurerad"
     }
   }
 }

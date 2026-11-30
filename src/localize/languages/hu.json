@@ -179,6 +179,19 @@
       "unassigned": "Nincs hozzárendelt időprogram",
       "resume": "Visszatérés az időprogramhoz",
       "failed": "Nem sikerült módosítani a fűtési módot."
+    },
+    "tariffs": {
+      "title": "Tarifák",
+      "today": "Ma",
+      "forecast": "Előrejelzés",
+      "read_only": "Csak olvasható",
+      "empty": "Nincsenek elérhető tarifa-időszakok.",
+      "unavailable": "A tarifaadatok nem érhetők el.",
+      "current_price": "Aktuális ár",
+      "daily_average": "Napi átlag",
+      "price": "Ár",
+      "current": "Aktuális",
+      "no_currency": "A pénznem nincs beállítva"
     }
   }
 }

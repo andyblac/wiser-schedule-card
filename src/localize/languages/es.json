@@ -179,6 +179,19 @@
       "unassigned": "No hay horario asignado",
       "resume": "Reanudar cronograma",
       "failed": "No se puede cambiar el modo de calefacción."
+    },
+    "tariffs": {
+      "title": "Tarifas",
+      "today": "Hoy",
+      "forecast": "Previsión",
+      "read_only": "Solo lectura",
+      "empty": "No hay intervalos de tarifas disponibles.",
+      "unavailable": "Datos de tarifas no disponibles.",
+      "current_price": "Precio actual",
+      "daily_average": "Media diaria",
+      "price": "Precio",
+      "current": "Actual",
+      "no_currency": "Moneda sin configurar"
     }
   }
 }
