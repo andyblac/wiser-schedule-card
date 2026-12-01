@@ -179,6 +179,32 @@
       "unassigned": "Nincs hozzárendelt időprogram",
       "resume": "Visszatérés az időprogramhoz",
       "failed": "Nem sikerült módosítani a fűtési módot."
+    },
+    "tariffs": {
+      "title": "Tarifák",
+      "today": "Ma",
+      "forecast": "Előrejelzés",
+      "read_only": "Csak olvasható",
+      "empty": "Nincsenek elérhető tarifa-időszakok.",
+      "unavailable": "A tarifaadatok nem érhetők el.",
+      "current_price": "Aktuális ár",
+      "daily_average": "Napi átlag",
+      "price": "Ár",
+      "current": "Aktuális",
+      "no_currency": "A pénznem nincs beállítva",
+      "history": "Előzmények",
+      "date": "Dátum",
+      "previous_day": "Előző nap",
+      "next_day": "Következő nap",
+      "recorded": "Rögzített változások",
+      "hourly_averages": "Óránkénti átlagok",
+      "mixed_history": "Rögzített változások; óránkénti átlagok csak a részletes előzmények előtti időszakra.",
+      "history_empty": "Ehhez a dátumhoz nincs elérhető tarifaelőzmény.",
+      "history_failed": "A tarifaelőzményeket nem sikerült betölteni.",
+      "history_sensor_missing": "A központ aktuális árérzékelője nem azonosítható.",
+      "statistics_failed": "A régebbi óránkénti átlagokat nem sikerült betölteni. Az elérhető részletes előzmények láthatók.",
+      "source": "Forrás",
+      "unknown_unit": "A mértékegység nincs rögzítve"
     }
   }
 }

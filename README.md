@@ -48,6 +48,25 @@ room using them. Read-only users can view schedules but cannot assign or create 
 
 The room view uses the integration’s existing room and schedule endpoints; no backend change is required.
 
+## Read-only tariffs
+
+A **Tariffs** button is always visible in the existing Schedules and Overview toolbar. It is greyed out and disabled when tariff data is unavailable. It opens a read-only view in both the dashboard card and schedules panel, with **Today**, **Forecast** and **History** tabs, stepped price charts and an accessible list of interval times and prices. The chart shows local time horizontally, price per kWh vertically, and a dashed current-time marker for the current day. The current interval is highlighted in the table and live data refreshes with the hub. No additional card or configuration is needed.
+
+Times follow Home Assistant’s timezone and time-format preferences, including daylight-saving changes. Prices retain zero and negative values and use the currency supplied by the integration: Home Assistant’s currency by default, or the hub-specific **Configure → Tariffs → Currency override**. This changes currency labels, not exchange rates or prices. All tariff views remain read-only for administrators too.
+
+Requires the integration’s `wiser/tariffs` WebSocket endpoint (introduced in [PR #831](https://github.com/asantaga/wiserHomeAssistantPlatform/pull/831)). With older integration versions or hubs that provide no tariff data, the existing schedule views continue to work and the tariff button is disabled. Connection errors show a retry action; missing intervals have an explicit empty state.
+
+
+### Tariff history
+
+Choose **History** and a date, or move through dates with the previous/next buttons. History uses the selected hub’s current-price sensor, discovered through its registry metadata, so renaming the entity is supported. The sensor must have been recorded in Home Assistant; the card cannot reconstruct prices from before recording began.
+
+The card queries a complete HA-local day of Recorder states **without downsampling**. Every recorded price change keeps its timestamp, including changes within an hour. It does not assume a ten-day retention period: if you keep 60 days, detailed data is used throughout those 60 days wherever available. The initial carried state is requested and today’s history stops at the current time.
+
+If Recorder data begins partway through the day, hourly long-term statistics are requested **only for the older prefix** and clipped at the first Recorder timestamp. When no detailed states exist for that date, available hourly statistics are used. Hourly means are shown with a dashed price line and labelled **Hourly averages** in the legend and table. They do not preserve exact tariff boundaries. Unknown/unavailable gaps within detailed history remain gaps; statistics never replace or fill the newer Recorder portion. A failed Recorder request shows an error instead of silently switching to hourly data.
+
+History respects HA’s timezone and 23/25-hour daylight-saving days. Historical units are retained from recorded attributes or statistics metadata; changes of currency/unit are shown in separate charts and are never converted or relabelled using today’s currency. If no unit was recorded, it is labelled accordingly. Recorded history represents observed sensor updates, not an import of the original app’s past tariff schedules. This view only reads HA history and statistics; it does not import, write or change Recorder retention settings.
+
 ## Configuration
 
 The visual editor provides hub, schedule, layout, appearance, and permission settings. Existing configuration keys remain supported.

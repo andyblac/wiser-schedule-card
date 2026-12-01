@@ -179,6 +179,32 @@
       "unassigned": "Inget schema tilldelat",
       "resume": "Återuppta schema",
       "failed": "Det går inte att ändra värmeläge."
+    },
+    "tariffs": {
+      "title": "Tariffer",
+      "today": "Idag",
+      "forecast": "Prognos",
+      "read_only": "Skrivskyddad",
+      "empty": "Inga tariffintervall tillgängliga.",
+      "unavailable": "Tariffdata är inte tillgängliga.",
+      "current_price": "Aktuellt pris",
+      "daily_average": "Dagsmedelvärde",
+      "price": "Pris",
+      "current": "Aktuell",
+      "no_currency": "Valuta är inte konfigurerad",
+      "history": "Historik",
+      "date": "Datum",
+      "previous_day": "Föregående dag",
+      "next_day": "Nästa dag",
+      "recorded": "Registrerade ändringar",
+      "hourly_averages": "Timmedelvärden",
+      "mixed_history": "Registrerade ändringar; timmedelvärden endast före den detaljerade historiken.",
+      "history_empty": "Ingen tariffhistorik är tillgänglig för detta datum.",
+      "history_failed": "Kunde inte läsa in tariffhistoriken.",
+      "history_sensor_missing": "Sensorn för aktuellt pris kunde inte identifieras för denna hubb.",
+      "statistics_failed": "Äldre timmedelvärden kunde inte läsas in. Tillgänglig detaljerad historik visas.",
+      "source": "Källa",
+      "unknown_unit": "Enhet inte registrerad"
     }
   }
 }

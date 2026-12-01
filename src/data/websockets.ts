@@ -2,6 +2,9 @@ import { fireEvent, HomeAssistant } from 'custom-card-helpers';
 import { TemplateResult } from 'lit';
 import { Schedule, Entities, ScheduleListItem, SunTimes } from '../types';
 
+export const fetchTariffs = (hass: HomeAssistant, hub: string): Promise<import('../types').TariffData> =>
+  hass.callWS({ type: 'wiser/tariffs', hub });
+
 export const fetchHubs = (hass: HomeAssistant): Promise<string[]> =>
   hass.callWS({
     type: 'wiser/hubs',

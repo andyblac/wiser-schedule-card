@@ -133,3 +133,22 @@ export interface WiserError {
   code: string;
   message: string;
 }
+
+export interface TariffInterval {
+  from: string;
+  to: string;
+  price: number;
+  id?: number;
+  unit?: string | null;
+  source?: 'recorder' | 'statistics';
+}
+export interface TariffData {
+  available: boolean;
+  currency: string | null;
+  unit: string | null;
+  time_zone: string;
+  current_price: number | null;
+  daily_average: number | null;
+  current_day: TariffInterval[];
+  forecast: TariffInterval[];
+}

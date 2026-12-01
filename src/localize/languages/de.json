@@ -179,6 +179,32 @@
       "unassigned": "Kein Zeitplan zugeordnet",
       "resume": "Zeitplan fortsetzen",
       "failed": "Heizmodus konnte nicht geändert werden."
+    },
+    "tariffs": {
+      "title": "Tarife",
+      "today": "Heute",
+      "forecast": "Prognose",
+      "read_only": "Schreibgeschützt",
+      "empty": "Keine Tarifintervalle verfügbar.",
+      "unavailable": "Tarifdaten nicht verfügbar.",
+      "current_price": "Aktueller Preis",
+      "daily_average": "Tagesdurchschnitt",
+      "price": "Preis",
+      "current": "Aktuell",
+      "no_currency": "Währung nicht konfiguriert",
+      "history": "Verlauf",
+      "date": "Datum",
+      "previous_day": "Vorheriger Tag",
+      "next_day": "Nächster Tag",
+      "recorded": "Aufgezeichnete Änderungen",
+      "hourly_averages": "Stundenmittelwerte",
+      "mixed_history": "Aufgezeichnete Änderungen; Stundenmittelwerte nur vor dem detaillierten Verlauf.",
+      "history_empty": "Für dieses Datum ist kein Tarifverlauf verfügbar.",
+      "history_failed": "Tarifverlauf konnte nicht geladen werden.",
+      "history_sensor_missing": "Der Sensor für den aktuellen Preis dieses Hubs konnte nicht ermittelt werden.",
+      "statistics_failed": "Ältere Stundenmittelwerte konnten nicht geladen werden. Der verfügbare detaillierte Verlauf wird angezeigt.",
+      "source": "Quelle",
+      "unknown_unit": "Einheit nicht aufgezeichnet"
     }
   }
 }

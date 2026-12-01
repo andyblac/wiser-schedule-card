@@ -11,6 +11,7 @@ import { localize } from './localize/localize';
 
 import './views/room-schedules';
 import './views/schedules-home';
+import './views/tariffs';
 import './views/schedule-edit';
 import './views/schedule-add';
 import './views/schedule-copy';
@@ -174,6 +175,12 @@ export class WiserScheduleCard extends LitElement {
         ><div class="status" role="status">${localize('common.integration_unavailable')}</div></ha-card
       >`;
 
+    if (this._view === EViews.Tariffs) {
+      return html`<ha-card style=${cardStyle}
+        ><div class="card-content" @home-view-changed=${this._homeViewChanged}>
+          <wiser-tariff-schedule .hass=${this._hass} .config=${this.config}></wiser-tariff-schedule></div
+      ></ha-card>`;
+    }
     if (this._view === EViews.Overview || this._view === EViews.RoomSchedule) {
       return html`<ha-card style=${cardStyle}>
         <div class="card-content" @home-view-changed=${this._homeViewChanged}>
@@ -281,6 +288,16 @@ export class WiserScheduleCard extends LitElement {
 
   private _homeViewChanged(event: CustomEvent): void {
     const target = event.detail;
+    if (target === 'tariffs') {
+      this._view = EViews.Tariffs;
+      return;
+    }
+    if (this._view === EViews.Tariffs && (target === 'schedules' || target === 'overview')) {
+      this._homeView = target;
+      this._view = EViews.Overview;
+      this._resetHomeViews();
+      return;
+    }
     if (target !== 'schedules' && target !== 'overview') return;
     if (target === this._homeView) {
       this._pendingHomeView = undefined;

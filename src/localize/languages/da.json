@@ -179,6 +179,32 @@
       "unassigned": "Ingen tidsplan tildelt",
       "resume": "Genoptag tidsplan",
       "failed": "Kan ikke ændre opvarmningstilstand."
+    },
+    "tariffs": {
+      "title": "Tariffer",
+      "today": "I dag",
+      "forecast": "Prognose",
+      "read_only": "Skrivebeskyttet",
+      "empty": "Ingen tarifintervaller tilgængelige.",
+      "unavailable": "Tarifdata er ikke tilgængelige.",
+      "current_price": "Aktuel pris",
+      "daily_average": "Dagsgennemsnit",
+      "price": "Pris",
+      "current": "Aktuel",
+      "no_currency": "Valuta er ikke konfigureret",
+      "history": "Historik",
+      "date": "Dato",
+      "previous_day": "Forrige dag",
+      "next_day": "Næste dag",
+      "recorded": "Registrerede ændringer",
+      "hourly_averages": "Timegennemsnit",
+      "mixed_history": "Registrerede ændringer; timegennemsnit kun før den detaljerede historik.",
+      "history_empty": "Ingen tarifhistorik er tilgængelig for denne dato.",
+      "history_failed": "Tarifhistorikken kunne ikke indlæses.",
+      "history_sensor_missing": "Sensoren for den aktuelle pris kunne ikke identificeres for denne hub.",
+      "statistics_failed": "Ældre timegennemsnit kunne ikke indlæses. Den tilgængelige detaljerede historik vises.",
+      "source": "Kilde",
+      "unknown_unit": "Enhed ikke registreret"
     }
   }
 }

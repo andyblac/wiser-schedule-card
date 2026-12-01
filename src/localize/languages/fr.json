@@ -179,6 +179,32 @@
       "unassigned": "Aucun planning attribué",
       "resume": "Reprendre le planning",
       "failed": "Impossible de changer le mode de chauffage."
+    },
+    "tariffs": {
+      "title": "Tarifs",
+      "today": "Aujourd’hui",
+      "forecast": "Prévisions",
+      "read_only": "Lecture seule",
+      "empty": "Aucun intervalle tarifaire disponible.",
+      "unavailable": "Données tarifaires indisponibles.",
+      "current_price": "Prix actuel",
+      "daily_average": "Moyenne quotidienne",
+      "price": "Prix",
+      "current": "Actuel",
+      "no_currency": "Devise non configurée",
+      "history": "Historique",
+      "date": "Date",
+      "previous_day": "Jour précédent",
+      "next_day": "Jour suivant",
+      "recorded": "Changements enregistrés",
+      "hourly_averages": "Moyennes horaires",
+      "mixed_history": "Changements enregistrés ; moyennes horaires uniquement avant l’historique détaillé.",
+      "history_empty": "Aucun historique tarifaire disponible pour cette date.",
+      "history_failed": "Impossible de charger l’historique tarifaire.",
+      "history_sensor_missing": "Le capteur de prix actuel de cette passerelle n’a pas pu être identifié.",
+      "statistics_failed": "Les moyennes horaires plus anciennes n’ont pas pu être chargées. L’historique détaillé disponible est affiché.",
+      "source": "Source",
+      "unknown_unit": "Unité non enregistrée"
     }
   }
 }

@@ -179,6 +179,32 @@
       "unassigned": "Geen schema toegewezen",
       "resume": "Hervat schema",
       "failed": "Kan de verwarmingsmodus niet wijzigen."
+    },
+    "tariffs": {
+      "title": "Tarieven",
+      "today": "Vandaag",
+      "forecast": "Verwachting",
+      "read_only": "Alleen-lezen",
+      "empty": "Geen tariefintervallen beschikbaar.",
+      "unavailable": "Tariefgegevens niet beschikbaar.",
+      "current_price": "Huidige prijs",
+      "daily_average": "Daggemiddelde",
+      "price": "Prijs",
+      "current": "Huidig",
+      "no_currency": "Valuta niet ingesteld",
+      "history": "Geschiedenis",
+      "date": "Datum",
+      "previous_day": "Vorige dag",
+      "next_day": "Volgende dag",
+      "recorded": "Vastgelegde wijzigingen",
+      "hourly_averages": "Uurgemiddelden",
+      "mixed_history": "Vastgelegde wijzigingen; uurgemiddelden alleen vóór de gedetailleerde geschiedenis.",
+      "history_empty": "Geen tariefgeschiedenis beschikbaar voor deze datum.",
+      "history_failed": "De tariefgeschiedenis kon niet worden geladen.",
+      "history_sensor_missing": "De sensor voor de huidige prijs kon voor deze hub niet worden gevonden.",
+      "statistics_failed": "Oudere uurgemiddelden konden niet worden geladen. De beschikbare gedetailleerde geschiedenis wordt getoond.",
+      "source": "Bron",
+      "unknown_unit": "Eenheid niet vastgelegd"
     }
   }
 }

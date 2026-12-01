@@ -179,6 +179,32 @@
       "unassigned": "No schedule assigned",
       "resume": "Resume schedule",
       "failed": "Unable to change heating mode."
+    },
+    "tariffs": {
+      "title": "Tariffs",
+      "today": "Today",
+      "forecast": "Forecast",
+      "read_only": "Read-only",
+      "empty": "No tariff intervals available.",
+      "unavailable": "Tariff data unavailable.",
+      "current_price": "Current price",
+      "daily_average": "Daily average",
+      "price": "Price",
+      "current": "Current",
+      "no_currency": "Currency not configured",
+      "history": "History",
+      "date": "Date",
+      "previous_day": "Previous day",
+      "next_day": "Next day",
+      "recorded": "Recorded changes",
+      "hourly_averages": "Hourly averages",
+      "mixed_history": "Recorded changes; hourly averages only before Recorder history.",
+      "history_empty": "No tariff history is available for this date.",
+      "history_failed": "Unable to load tariff history.",
+      "history_sensor_missing": "The current-price sensor could not be identified for this hub.",
+      "statistics_failed": "Older hourly averages could not be loaded. Available Recorder history is shown.",
+      "source": "Source",
+      "unknown_unit": "Unit not recorded"
     }
   }
 }
