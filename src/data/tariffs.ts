@@ -7,8 +7,19 @@ export interface TariffDay {
   intervals: Array<TariffInterval & { start: number; end: number }>;
 }
 
+/** Reuse one timezone formatter when processing a collection of timestamps. */
+function calendarDateFormatter(timeZone: string): (time: number) => string {
+  const formatter = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+  return (time: number) => {
+    const parts = formatter.formatToParts(time);
+    return ['year', 'month', 'day'].map((key) => parts.find((part) => part.type === key)!.value).join('-');
+  };
+}
+
 /** Split absolute intervals at HA's local midnight; DST days may have 23 or 25 hours. */
 export function tariffDays(intervals: TariffInterval[], timeZone: string): TariffDay[] {
+  if (!intervals.length) return [];
+  const dateKey = calendarDateFormatter(timeZone);
   const days = new Map<string, TariffDay>();
   for (const interval of intervals) {
     let start = Date.parse(interval.from);
@@ -17,7 +28,7 @@ export function tariffDays(intervals: TariffInterval[], timeZone: string): Tarif
     // Reject corrupt multi-year intervals rather than blocking the UI.
     if (end - start > 366 * 86400000) continue;
     while (start < end) {
-      const date = tariffDateKey(start, timeZone);
+      const date = dateKey(start);
       const bounds = days.get(date) || tariffDayBounds(date, timeZone);
       const boundary = bounds.end;
       if (boundary <= start) break;
@@ -57,25 +68,26 @@ export function tariffTimeFormatter(
     day: '2-digit',
     hour12: false,
   });
+  const formatted = new Map<number, string>();
   return (value: number) => {
+    const cached = formatted.get(value);
+    if (cached !== undefined) return cached;
     const local = wallClock.format(value);
     const repeated = [-120, -90, -60, -30, 30, 60, 90, 120].some(
       (minutes) => wallClock.format(value + minutes * 60000) === local,
     );
-    if (showSeconds && value % 60000 !== 0) return (repeated ? secondsWithOffset : seconds).format(value);
-    return (repeated ? withOffset : clock).format(value);
+    const result =
+      showSeconds && value % 60000 !== 0
+        ? (repeated ? secondsWithOffset : seconds).format(value)
+        : (repeated ? withOffset : clock).format(value);
+    formatted.set(value, result);
+    return result;
   };
 }
 
 /** Calendar dates are always interpreted in HA's timezone, never the browser's. */
 export function tariffDateKey(time: number, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(time);
-  return ['year', 'month', 'day'].map((key) => parts.find((part) => part.type === key)!.value).join('-');
+  return calendarDateFormatter(timeZone)(time);
 }
 
 export function shiftTariffDate(date: string, days: number): string {
@@ -85,11 +97,7 @@ export function shiftTariffDate(date: string, days: number): string {
 export function tariffDayBounds(date: string, timeZone: string): { start: number; end: number } {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(date + 'T00:00:00Z').toISOString().slice(0, 10) !== date)
     throw new Error('Invalid date');
-  const formatter = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
-  const key = (value: number) => {
-    const parts = formatter.formatToParts(value);
-    return ['year', 'month', 'day'].map((part) => parts.find((item) => item.type === part)!.value).join('-');
-  };
+  const key = calendarDateFormatter(timeZone);
   const midnight = (value: string) => {
     const utc = Date.parse(value + 'T00:00:00Z');
     let low = utc - 36 * 3600000,

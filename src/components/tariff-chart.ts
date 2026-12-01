@@ -11,6 +11,7 @@ export class TariffChart extends LitElement {
   @property({ attribute: false }) day!: TariffDay;
   @property({ attribute: false }) unit: string | null = null;
   @property({ attribute: false }) now = Date.now();
+  private geometry?: { day: TariffDay; chart: ReturnType<typeof tariffChart> };
   protected render() {
     if (!this.day?.intervals.length) return html``;
     const locale = this.hass?.locale?.language || 'en';
@@ -24,10 +25,10 @@ export class TariffChart extends LitElement {
       hour12,
       this.day.intervals.some((interval) => interval.source === 'recorder'),
     );
-    const price = (value: number) =>
-      new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format(value);
+    const price = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format;
     const label = (key: string) => localizeForHass(this.hass, 'wiser.tariffs.' + key);
-    const chart = tariffChart(this.day);
+    if (this.geometry?.day !== this.day) this.geometry = { day: this.day, chart: tariffChart(this.day) };
+    const chart = this.geometry.chart;
     const step =
       (new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12 }).resolvedOptions().hour12 ? 6 : 3) * 3600000;
     const ticks = Array.from(

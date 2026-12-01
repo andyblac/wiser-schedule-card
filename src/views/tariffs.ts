@@ -6,7 +6,7 @@ import { property, state } from 'lit/decorators.js';
 import { customElement } from '../components/register-element';
 import { SubscribeMixin } from '../components/subscribe-mixin';
 import { fetchTariffs } from '../data/websockets';
-import { tariffDays, tariffTimeFormatter, tariffDateKey, shiftTariffDate } from '../data/tariffs';
+import { tariffDays, tariffTimeFormatter, tariffDateKey, shiftTariffDate, type TariffDay } from '../data/tariffs';
 import { fetchTariffHistory, findTariffEntity, type TariffHistory } from '../data/tariff-history';
 import { localizeForHass } from '../localize/localize';
 import type { TariffData, TariffInterval, WiserEventData, WiserScheduleCardConfig } from '../types';
@@ -25,6 +25,15 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
   @state() private history?: TariffHistory;
   @state() private historyLoading = false;
   @state() private historyError = '';
+  private priceLocale = '';
+  private priceFormats = new Map<string, Intl.NumberFormat>();
+  private dayCache?: {
+    source: TariffInterval[] | undefined;
+    unit: string | null;
+    zone: string;
+    historical: boolean;
+    days: Array<TariffDay & { unit: string | null }>;
+  };
   private entity?: string;
   private request = 0;
   private historyRequest = 0;
@@ -143,11 +152,51 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
     const currency =
       unit?.match(/^([A-Z]{3})\/kWh$/)?.[1] ||
       ({ '€/kWh': 'EUR', '£/kWh': 'GBP', '$/kWh': 'USD' } as Record<string, string>)[unit || ''];
-    return new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 6,
-      ...(currency ? { style: 'currency', currency } : {}),
-    }).format(value);
+    if (this.priceLocale !== locale) {
+      this.priceFormats.clear();
+      this.priceLocale = locale;
+    }
+    const key = currency || '';
+    let formatter = this.priceFormats.get(key);
+    if (!formatter) {
+      formatter = new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 6,
+        ...(currency ? { style: 'currency', currency } : {}),
+      });
+      this.priceFormats.set(key, formatter);
+    }
+    return formatter.format(value);
+  }
+  private daysForView(history: boolean) {
+    const source = history ? this.history?.intervals : this.data?.[this.tab as 'current_day' | 'forecast'];
+    const unit = history ? null : this.data?.unit || null;
+    const zone = this.zone;
+    const cached = this.dayCache;
+    if (
+      cached &&
+      cached.source === source &&
+      cached.unit === unit &&
+      cached.zone === zone &&
+      cached.historical === history
+    )
+      return cached.days;
+    const groups = new Map<string | null, TariffInterval[]>();
+    if (history) {
+      for (const interval of source || []) {
+        const unit = interval.unit || null;
+        if (!groups.has(unit)) groups.set(unit, []);
+        groups.get(unit)!.push(interval);
+      }
+    } else {
+      groups.set(unit, source || []);
+    }
+    // Different historical units/currencies are never merged or relabelled using today's setting.
+    const days = [...groups]
+      .map(([unit, intervals]) => tariffDays(intervals, this.zone).map((day) => ({ ...day, unit })))
+      .reduce((all, group) => all.concat(group), []);
+    this.dayCache = { source, unit, zone, historical: history, days };
+    return days;
   }
   protected render() {
     const history = this.tab === 'history';
@@ -159,20 +208,7 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
       this.hass?.locale?.time_format === '24' ? false : this.hass?.locale?.time_format === '12' ? true : undefined,
       history,
     );
-    const groups = new Map<string | null, TariffInterval[]>();
-    if (history) {
-      for (const interval of this.history?.intervals || []) {
-        const unit = interval.unit || null;
-        if (!groups.has(unit)) groups.set(unit, []);
-        groups.get(unit)!.push(interval);
-      }
-    } else {
-      groups.set(this.data?.unit || null, this.data?.[this.tab as 'current_day' | 'forecast'] || []);
-    }
-    // Different historical units/currencies are never merged or relabelled using today's setting.
-    const days = [...groups]
-      .map(([unit, intervals]) => tariffDays(intervals, this.zone).map((day) => ({ ...day, unit })))
-      .reduce((all, group) => all.concat(group), []);
+    const days = this.daysForView(history);
     const loading = history ? this.historyLoading : this.loading;
     const error = history ? this.historyError : this.error ? 'load_failed' : '';
     const sources = new Set(this.history?.intervals.map((interval) => interval.source));
@@ -242,10 +278,12 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
                     !history
                       ? html`<div class="summary">
                           ${(['current_price', 'daily_average'] as const).map((key) =>
-                    typeof this.data?.[key] === 'number'
-                      ? html` <div><span>${label(key)}</span><strong>${this.price(this.data![key]!)}</strong></div>`
-                      : '',
-                  )}
+                            typeof this.data?.[key] === 'number'
+                              ? html` <div>
+                                  <span>${label(key)}</span><strong>${this.price(this.data![key]!)}</strong>
+                                </div>`
+                              : '',
+                          )}
                         </div>`
                       : ''
                   }
@@ -284,16 +322,19 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
                                 </thead>
                                 <tbody>
                                   ${day.intervals.map((interval) => {
-                            const active = !history && interval.start <= this.now && this.now < interval.end;
-                            return html`<tr class=${active ? 'current' : ''} aria-current=${active ? 'time' : 'false'}>
-                              <td>${time(interval.start)}</td>
-                              <td>${time(interval.end)}</td>
-                              <td>
-                                ${this.price(interval.price, day.unit)}${active ? html` <span class="badge">${label('current')}</span>` : ''}
-                              </td>
-                              ${history ? html`<td class="source">${label(interval.source === 'statistics' ? 'hourly_averages' : 'recorded')}</td>` : ''}
-                            </tr>`;
-                          })}
+                                    const active = !history && interval.start <= this.now && this.now < interval.end;
+                                    return html`<tr
+                                      class=${active ? 'current' : ''}
+                                      aria-current=${active ? 'time' : 'false'}
+                                    >
+                                      <td>${time(interval.start)}</td>
+                                      <td>${time(interval.end)}</td>
+                                      <td>
+                                        ${this.price(interval.price, day.unit)}${active ? html` <span class="badge">${label('current')}</span>` : ''}
+                                      </td>
+                                      ${history ? html`<td class="source">${label(interval.source === 'statistics' ? 'hourly_averages' : 'recorded')}</td>` : ''}
+                                    </tr>`;
+                                  })}
                                 </tbody>
                               </table>
                             </section>`,
