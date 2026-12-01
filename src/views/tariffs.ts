@@ -34,6 +34,7 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
     historical: boolean;
     days: Array<TariffDay & { unit: string | null }>;
   };
+  private historyZone?: string;
   private entity?: string;
   private request = 0;
   private historyRequest = 0;
@@ -89,8 +90,13 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
       this.historyError = '';
       this.entity = undefined;
       this.historyDate = '';
+      this.historyZone = undefined;
       this.tab = 'current_day';
       void this.load();
+    } else if (this.tab === 'history' && this.historyDate && this.historyZone && this.historyZone !== this.zone) {
+      this.now = Date.now();
+      if (this.historyDate > this.today) this.historyDate = this.today;
+      void this.loadHistory();
     }
   }
   private async load() {
@@ -128,6 +134,9 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
   private async loadHistory() {
     if (!this.hass || !this.config || !this.historyDate) return;
     const request = ++this.historyRequest;
+    const zone = this.zone;
+    const date = this.historyDate;
+    this.historyZone = zone;
     this.historyLoading = true;
     this.historyError = '';
     this.history = undefined;
@@ -139,7 +148,7 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
         return;
       }
       this.entity = entity;
-      const history = await fetchTariffHistory(this.hass, entity, this.historyDate, this.zone);
+      const history = await fetchTariffHistory(this.hass, entity, date, zone);
       if (request === this.historyRequest) this.history = history;
     } catch {
       if (request === this.historyRequest) this.historyError = 'history_failed';
@@ -305,6 +314,7 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
                               <wiser-tariff-chart
                                 .hass=${this.hass}
                                 .day=${day}
+                                .timeZone=${this.zone}
                                 .unit=${day.unit}
                                 .now=${this.now}
                               ></wiser-tariff-chart>

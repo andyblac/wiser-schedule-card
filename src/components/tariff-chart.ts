@@ -11,11 +11,12 @@ export class TariffChart extends LitElement {
   @property({ attribute: false }) day!: TariffDay;
   @property({ attribute: false }) unit: string | null = null;
   @property({ attribute: false }) now = Date.now();
+  @property() timeZone = 'UTC';
   private geometry?: { day: TariffDay; chart: ReturnType<typeof tariffChart> };
   protected render() {
     if (!this.day?.intervals.length) return html``;
     const locale = this.hass?.locale?.language || 'en';
-    const zone = this.hass?.config.time_zone || 'UTC';
+    const zone = this.timeZone;
     const hour12 =
       this.hass?.locale?.time_format === '24' ? false : this.hass?.locale?.time_format === '12' ? true : undefined;
     const time = tariffTimeFormatter(locale, zone, hour12);

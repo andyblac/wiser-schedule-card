@@ -232,6 +232,58 @@ const assert = require('node:assert/strict');
     await button('Today').click();
     await view.locator('tr[aria-current="time"]').waitFor();
     assert.equal(await view.locator('tbody tr').count(), 3);
+    // HA preference updates must invalidate formatting/day caches without changing the price data.
+    await page.evaluate(() => {
+      const card = document.querySelector('wiser-schedule-card');
+      const hass = makeHass();
+      hass.config.time_zone = 'Europe/Paris';
+      card.hass = hass;
+    });
+    await view.locator('.unit').first().filter({ hasText: 'Europe/Paris' }).waitFor();
+    assert.match(await view.locator('tbody td').first().innerText(), /01:00/);
+    assert.equal(await view.locator('wiser-tariff-chart .time-axis .first').first().innerText(), '00:00');
+    await page.evaluate(() => {
+      tariffData.time_zone = 'Europe/Paris';
+      const card = document.querySelector('wiser-schedule-card');
+      const hass = makeHass();
+      delete hass.config.time_zone;
+      card.hass = hass;
+      fixture.notify({ event: 'wiser_updated', hub: 'hub-one' });
+    });
+    await view.locator('.unit').first().filter({ hasText: 'Europe/Paris' }).waitFor();
+    assert.equal(
+      await view.locator('wiser-tariff-chart .time-axis .first').first().innerText(),
+      '00:00',
+      'chart follows API timezone fallback too',
+    );
+    await page.evaluate(() => {
+      const card = document.querySelector('wiser-schedule-card');
+      const hass = makeHass();
+      hass.locale.language = 'fr-FR';
+      card.hass = hass;
+    });
+    await view.getByText('Prix actuel', { exact: true }).waitFor();
+    assert.match(await view.locator('.summary strong').first().innerText(), /0,21/);
+    await page.evaluate(() => {
+      document.querySelector('wiser-schedule-card').hass = makeHass();
+    });
+    await button('History').click();
+    await selectDate('2026-10-01');
+    await view.getByRole('heading', { level: 3 }).filter({ hasText: 'October 1' }).waitFor();
+    await page.evaluate(() => {
+      const hass = makeHass();
+      hass.config.time_zone = 'Europe/Paris';
+      document.querySelector('wiser-schedule-card').hass = hass;
+    });
+    await page.waitForFunction(() =>
+      fixture.calls.some(
+        (call) => call.type === 'history/history_during_period' && call.start_time === '2026-09-30T22:00:00.000Z',
+      ),
+    );
+    await view.getByRole('heading', { level: 3 }).filter({ hasText: 'October 1' }).waitFor();
+    console.log(
+      'PASS live timezone/locale updates, API timezone fallback and history refetch for the new HA-local day',
+    );
     console.log(
       'PASS stepped prices, Recorder precision at 60 days, older LTS, mixed cutoff, gaps, history navigation/errors and stale-response protection',
     );
