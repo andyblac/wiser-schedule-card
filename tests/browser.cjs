@@ -2457,6 +2457,121 @@ const readStoredZip = (buffer) => {
       ],
       'loaded special times resolve by day name and sort chronologically',
     );
+    await fresh();
+    await page.evaluate(() => mountCard({ selected_schedule: 'Heating|1' }));
+    await button('edit').click();
+    await page.locator('wiser-schedule-edit-card').evaluate(async (editor) => {
+      const draft = structuredClone(editor._tempSchedule);
+      draft.PassiveRange = true;
+      draft.PassiveRangeType = 'scheduled';
+      draft.PassiveControl = true;
+      draft.ScheduleData[0].slots = [
+        {
+          Time: '01:00',
+          Setpoint: '20',
+          UpperSetpoint: 24,
+          PassiveScheduled: true,
+          PassiveMode: true,
+          PassiveStrategy: 'modulating',
+          SpecialTime: '',
+        },
+        {
+          Time: '02:00',
+          Setpoint: '16',
+          UpperSetpoint: 22,
+          PassiveScheduled: true,
+          PassiveMode: true,
+          PassiveStrategy: 'temperature_limiter',
+          SpecialTime: '',
+        },
+      ];
+      draft.ScheduleData[1].slots = [
+        {
+          Time: '08:00',
+          Setpoint: '18',
+          UpperSetpoint: 23,
+          PassiveScheduled: true,
+          PassiveMode: true,
+          PassiveStrategy: 'modulating',
+          SpecialTime: '',
+        },
+      ];
+      editor.recordHistory(draft);
+      await editor.updateComplete;
+      editor.shadowRoot
+        .querySelector('wiser-schedule-slot-editor')
+        ._copyPeriodToDay('Monday', 0, 'Tuesday', 3600, 7200);
+    });
+    await button('save').click();
+    await button('edit').waitFor();
+    const copiedPassiveDay = await page.evaluate(
+      () => fixture.calls.find((call) => call.type === 'wiser/schedule/save').schedule.ScheduleData[1].slots,
+    );
+    assert.deepEqual(
+      copiedPassiveDay.find((slot) => slot.Time === '02:00'),
+      {
+        Time: '02:00',
+        Setpoint: '16',
+        UpperSetpoint: 22,
+        PassiveScheduled: true,
+        PassiveMode: true,
+        PassiveStrategy: 'temperature_limiter',
+        SpecialTime: '',
+      },
+      'saving a copied period preserves the inherited passive range and strategy at its end',
+    );
+    assert.equal(copiedPassiveDay.find((slot) => slot.Time === '01:00').UpperSetpoint, 24);
+    console.log('PASS copied periods save complete inherited passive settings before the first destination slot');
+    await fresh();
+    await page.evaluate(() => mountCard({ selected_schedule: 'Heating|1' }));
+    await button('edit').click();
+    await page.locator('wiser-schedule-edit-card').evaluate(async (editor) => {
+      const draft = structuredClone(editor._tempSchedule);
+      draft.PassiveControl = true;
+      draft.PassiveRange = true;
+      draft.PassiveControlDefaults = { Enabled: true, Strategy: 'temperature_limiter' };
+      for (const day of draft.ScheduleData) {
+        day.slots = [
+          { Time: '07:00', Setpoint: '17.5', UpperSetpoint: 22, PassiveScheduled: false, SpecialTime: '' },
+          { Time: '17:00', Setpoint: '19.5', UpperSetpoint: 22, PassiveScheduled: false, SpecialTime: '' },
+        ];
+      }
+      Object.assign(draft.ScheduleData[1].slots[0], {
+        Setpoint: '-20',
+        UpperSetpoint: -20,
+        PassiveScheduled: true,
+        PassiveMode: false,
+        PassiveStrategy: 'temperature_limiter',
+      });
+      const callWS = editor.hass.callWS;
+      editor.hass.callWS = async (request) => {
+        if (
+          request.type === 'wiser/schedule/save' &&
+          request.schedule.PassiveControl &&
+          !request.schedule.ScheduleData.some((day) => day.slots.some((slot) => slot.PassiveScheduled))
+        ) {
+          throw { message: 'Passive control schedule must contain a time slot' };
+        }
+        return callWS(request);
+      };
+      editor.recordHistory(draft);
+      await editor.updateComplete;
+      editor.shadowRoot
+        .querySelector('wiser-schedule-slot-editor')
+        ._copyPeriodToDay('Monday', 0, 'Tuesday', 7 * 3600, 17 * 3600);
+    });
+    await button('save').click();
+    await button('edit').waitFor();
+    const replacingLastPassiveSlot = await page.evaluate(
+      () =>
+        fixture.calls.filter((call) => call.type === 'wiser/schedule/save').at(-1).schedule.ScheduleData[1].slots[0],
+    );
+    assert.equal(replacingLastPassiveSlot.PassiveScheduled, true);
+    assert.equal(replacingLastPassiveSlot.PassiveMode, true);
+    assert.equal(replacingLastPassiveSlot.PassiveStrategy, 'temperature_limiter');
+    assert.equal(replacingLastPassiveSlot.Setpoint, '17.5');
+    assert.equal(replacingLastPassiveSlot.UpperSetpoint, 22);
+    console.log('PASS replacing the last explicit passive slot with an inherited period saves and exits editing');
     assert.deepEqual(errors, [], 'no uncaught browser errors');
     console.log('PASS integration readiness and configuration editor');
   } finally {
