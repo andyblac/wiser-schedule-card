@@ -10,6 +10,7 @@ declare global {
 export type ScheduleColorKey =
   | 'low_color'
   | 'high_color'
+  | 'frost_protection_color'
   | 'on_color'
   | 'off_color'
   | 'hot_water_on_color'

@@ -2048,6 +2048,46 @@ const readStoredZip = (buffer) => {
       'rgb(160, 176, 192)',
       'custom high colour is used at the high end of the temperature scale',
     );
+    await page.locator('wiser-schedule-slot-editor').evaluate((editor) => {
+      editor.schedule_type = 'Heating';
+      editor.schedule = {
+        ...editor.schedule,
+        Type: 'Heating',
+        ScheduleData: editor.schedule.ScheduleData.map((day) => ({
+          ...day,
+          slots: [{ Time: '00:00', Setpoint: '-20', SpecialTime: '' }],
+        })),
+      };
+      editor.config = { ...editor.config, frost_protection_color: '#123456' };
+    });
+    assert.equal(
+      await customTemperatureSlots
+        .first()
+        .textContent()
+        .then((text) => text.trim()),
+      'Frost protection',
+    );
+    await page.waitForFunction(
+      () =>
+        getComputedStyle(document.querySelector('wiser-schedule-slot-editor').shadowRoot.querySelector('.slot'))
+          .backgroundColor === 'rgb(18, 52, 86)',
+    );
+    assert.equal(
+      await customTemperatureSlots.first().evaluate((slot) => getComputedStyle(slot).backgroundColor),
+      'rgb(18, 52, 86)',
+    );
+    await page.locator('wiser-schedule-slot-editor').evaluate((editor) => {
+      editor.config = { hub: 'hub-one' };
+    });
+    await page.waitForFunction(
+      () =>
+        getComputedStyle(document.querySelector('wiser-schedule-slot-editor').shadowRoot.querySelector('.slot'))
+          .backgroundColor === 'rgb(85, 115, 136)',
+    );
+    assert.equal(
+      await customTemperatureSlots.first().evaluate((slot) => getComputedStyle(slot).backgroundColor),
+      'rgb(85, 115, 136)',
+    );
     await page.evaluate(() => {
       const editor = document.createElement('wiser-schedule-slot-editor');
       editor.hass = makeHass();
@@ -2413,7 +2453,7 @@ const readStoredZip = (buffer) => {
       await hotWaterEditor
         .locator('.slot')
         .evaluateAll((slots) => slots.slice(0, 4).map((slot) => getComputedStyle(slot).backgroundColor)),
-      ['rgb(235, 170, 0)', 'rgb(235, 113, 0)', 'rgb(235, 56, 0)', 'rgb(235, 0, 0)'],
+      ['rgb(235, 146, 0)', 'rgb(235, 120, 0)', 'rgb(235, 94, 0)', 'rgb(235, 69, 0)'],
       'hot water keeps the warm palette across its absolute temperature range',
     );
     assert.equal(

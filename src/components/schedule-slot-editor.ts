@@ -685,7 +685,7 @@ export class ScheduleSlotEditor extends LitElement {
                   ? ''
                   : html`<button
                       type="button"
-                      aria-label=${this.localize('wiser.heating.off')}
+                      aria-label=${this.localize('wiser.editor.frost_protection')}
                       class="set-off-button"
                       .disabled=${this._activeSlot < 0}
                       @click=${() =>
@@ -1473,7 +1473,7 @@ export class ScheduleSlotEditor extends LitElement {
     if (setPoint == 'Unknown') return setPoint;
     const scheduleType = this.scheduleTypeKey;
     if (scheduleType === 'Heating' && setPoint == -20) {
-      return 'Off';
+      return this.localize('wiser.editor.frost_protection');
     }
     if (scheduleType === 'HotWater' && this.presetOption(setPoint)) {
       return setPoint;

@@ -133,6 +133,7 @@
       "admin_only": "Vain järjestelmänvalvojat voivat hallita aikatauluja",
       "theme_colors": "Käytä teemavärejä",
       "temperature_colors": "Lämpötilat",
+      "frost_protection": "Jäätymissuoja",
       "control_colors": "Säätimet",
       "hot_water_colors": "Kuuma vesi",
       "lighting_colors": "Valaistus",

@@ -200,6 +200,11 @@ export class WiserScheduleCardEditor extends LitElement implements LovelaceCardE
           <section class="color-group">
             <h4>${this.localize('wiser.editor.temperature_colors')}</h4>
             ${this.color(
+              'frost_protection_color',
+              this.localize('wiser.editor.frost_protection'),
+              this.localize('wiser.editor.temperature_colors'),
+            )}
+            ${this.color(
               'low_color',
               this.localize('wiser.editor.low_color'),
               this.localize('wiser.editor.temperature_colors'),

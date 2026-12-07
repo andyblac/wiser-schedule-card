@@ -133,6 +133,7 @@
       "admin_only": "Only admins can manage schedules",
       "theme_colors": "Use theme colors",
       "temperature_colors": "Temperatures",
+      "frost_protection": "Frost protection",
       "control_colors": "Controls",
       "hot_water_colors": "Hot water",
       "lighting_colors": "Lighting",

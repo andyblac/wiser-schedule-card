@@ -133,6 +133,7 @@
       "admin_only": "Csak rendszergazdák kezelhetik az időprogramokat",
       "theme_colors": "Téma színeinek használata",
       "temperature_colors": "Hőmérsékletek",
+      "frost_protection": "Fagyvédelem",
       "control_colors": "Vezérlők",
       "hot_water_colors": "Meleg víz",
       "lighting_colors": "Világítás",

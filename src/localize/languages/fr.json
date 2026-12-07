@@ -133,6 +133,7 @@
       "admin_only": "Seuls les administrateurs peuvent gérer les plannings",
       "theme_colors": "Utiliser les couleurs du thème",
       "temperature_colors": "Températures",
+      "frost_protection": "Protection antigel",
       "control_colors": "Commandes",
       "hot_water_colors": "Eau chaude",
       "lighting_colors": "Éclairage",
