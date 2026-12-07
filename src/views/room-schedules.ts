@@ -327,6 +327,13 @@ export class RoomSchedules extends SubscribeMixin(LitElement) {
                 />`
               : html`<h3 slot="heading">${room.Name}</h3>`
           }
+          ${
+            this.editing && viewed
+              ? html`<p slot="subtitle" class="schedule-id">
+                  ${this.localize('wiser.home.schedule_id')}: ${viewed.Id}
+                </p>`
+              : ''
+          }
           <div class="tools" role="toolbar" aria-label=${this.localize('wiser.headings.schedule_actions')}>
             ${this.tool(
               'wiser.rooms.back',

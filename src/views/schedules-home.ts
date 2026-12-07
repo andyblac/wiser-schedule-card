@@ -143,7 +143,7 @@ export class SchedulesHome extends SubscribeMixin(LitElement) {
                                 <span
                                   ><strong>${schedule.Name}</strong
                                   ><small
-                                    >${this.localize('wiser.home.' + category)} · ${schedule.Assignments}
+                                    >ID: ${schedule.Id} · ${schedule.Assignments}
                                     ${this.localize('wiser.home.assignments')}</small
                                   ></span
                                 ><span aria-hidden="true">›</span>

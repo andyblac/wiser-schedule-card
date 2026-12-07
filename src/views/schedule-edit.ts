@@ -489,6 +489,7 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
                 ${this.editMode ? this._tempSchedule?.Name || this.schedule!.Name : this.schedule!.Name}
               </h3>`
         }
+        <p slot="subtitle" class="schedule-id">${this.localize('wiser.home.schedule_id')}: ${this.schedule!.Id}</p>
         <div class="tools" role="toolbar" aria-label=${this.localize('wiser.headings.schedule_actions')}>
           ${
             !this.config.selected_schedule

@@ -43,7 +43,14 @@ export class WiserCardHeader extends LitElement {
       overflow-wrap: anywhere;
     }
     .heading {
+      position: relative;
       min-width: 0;
+    }
+    ::slotted(.schedule-id) {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      white-space: nowrap;
     }
     ::slotted([slot='heading']) {
       margin: 0;
