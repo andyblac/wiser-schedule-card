@@ -101,8 +101,8 @@ export function color_map(
     }
     // Hot water uses the same warm palette as heating, but across an
     // appropriate absolute range so 35°C does not appear fully hot.
-    const maxc = type === 'hotwater' ? 65 : 45;
-    const minc = type === 'hotwater' ? 20 : -10;
+    const maxc = type === 'hotwater' ? 65 : 30;
+    const minc = type === 'hotwater' ? 20 : 5;
     return interpolateHexColors(
       isHex(colors.low_color || '') ? colors.low_color! : DEFAULT_SCHEDULE_COLORS.low,
       isHex(colors.high_color || '') ? colors.high_color! : DEFAULT_SCHEDULE_COLORS.high,
