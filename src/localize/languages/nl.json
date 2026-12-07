@@ -194,16 +194,18 @@
       "no_currency": "Valuta niet ingesteld",
       "history": "Geschiedenis",
       "date": "Datum",
-      "previous_day": "Vorige dag",
-      "next_day": "Volgende dag",
       "recorded": "Vastgelegde wijzigingen",
       "hourly_averages": "Uurgemiddelden",
       "mixed_history": "Vastgelegde wijzigingen; uurgemiddelden alleen vóór de gedetailleerde geschiedenis.",
-      "history_empty": "Geen tariefgeschiedenis beschikbaar voor deze datum.",
+      "history_empty": "Geen tariefgeschiedenis beschikbaar voor deze periode.",
       "history_failed": "De tariefgeschiedenis kon niet worden geladen.",
       "history_sensor_missing": "De sensor voor de huidige prijs kon voor deze hub niet worden gevonden.",
       "statistics_failed": "Oudere uurgemiddelden konden niet worden geladen. De beschikbare gedetailleerde geschiedenis wordt getoond.",
       "source": "Bron",
+      "daily_averages": "Dagelijkse gemiddelden",
+      "daily_averages_help": "Naar tijdsduur gewogen gemiddelden van beschikbare gegevens. Gedeeltelijke dagen sluiten ontbrekende uren en tijden buiten de geselecteerde periode uit.",
+      "coverage": "Dekking",
+      "partial": "Gedeeltelijk",
       "unknown_unit": "Eenheid niet vastgelegd"
     }
   }

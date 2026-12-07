@@ -194,16 +194,18 @@
       "no_currency": "Moeda não configurada",
       "history": "Histórico",
       "date": "Data",
-      "previous_day": "Dia anterior",
-      "next_day": "Dia seguinte",
       "recorded": "Alterações registadas",
       "hourly_averages": "Médias horárias",
       "mixed_history": "Alterações registadas; médias horárias apenas antes do histórico detalhado.",
-      "history_empty": "Não existe histórico de tarifas disponível para esta data.",
+      "history_empty": "Não existe histórico de tarifas disponível para este período.",
       "history_failed": "Não foi possível carregar o histórico de tarifas.",
       "history_sensor_missing": "Não foi possível identificar o sensor do preço atual deste hub.",
       "statistics_failed": "Não foi possível carregar as médias horárias anteriores. É apresentado o histórico detalhado disponível.",
       "source": "Origem",
+      "daily_averages": "Médias diárias",
+      "daily_averages_help": "Médias ponderadas pela duração dos dados disponíveis. Os dias parciais excluem as horas sem dados e os períodos fora do intervalo selecionado.",
+      "coverage": "Cobertura",
+      "partial": "Parcial",
       "unknown_unit": "Unidade não registada"
     }
   }

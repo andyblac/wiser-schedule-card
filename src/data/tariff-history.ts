@@ -1,6 +1,5 @@
 import type { HomeAssistant } from 'custom-card-helpers';
 import type { TariffInterval } from '../types';
-import { tariffDayBounds } from './tariffs';
 
 export interface TariffHistoryState {
   s?: string;
@@ -123,17 +122,17 @@ export function olderTariffStatistics(
     }));
 }
 
-/** Query one HA-local day; no fixed retention cutoff, sampling or hourly conversion of raw states. */
-export async function fetchTariffHistory(
+/** Exact selected instants; never downsample Recorder states or assume a retention cutoff. */
+export async function fetchTariffHistoryRange(
   hass: HomeAssistant,
   entity: string,
-  date: string,
-  timeZone: string,
+  start: number,
+  requestedEnd: number,
   now = Date.now(),
 ): Promise<TariffHistory> {
-  const bounds = tariffDayBounds(date, timeZone);
-  const start = bounds.start,
-    end = Math.min(bounds.end, now);
+  if (!Number.isFinite(start) || !Number.isFinite(requestedEnd) || requestedEnd <= start)
+    throw new Error('Invalid tariff history range');
+  const end = Math.min(requestedEnd, now);
   if (end <= start) return { entity, intervals: [], statisticsFailed: false };
   const history = await hass.callWS<Record<string, TariffHistoryState[]>>({
     type: 'history/history_during_period',

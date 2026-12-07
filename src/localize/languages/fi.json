@@ -194,16 +194,18 @@
       "no_currency": "Valuuttaa ei ole määritetty",
       "history": "Historia",
       "date": "Päivämäärä",
-      "previous_day": "Edellinen päivä",
-      "next_day": "Seuraava päivä",
       "recorded": "Tallennetut muutokset",
       "hourly_averages": "Tuntikeskiarvot",
       "mixed_history": "Tallennetut muutokset; tuntikeskiarvot vain yksityiskohtaista historiaa vanhemmille ajoille.",
-      "history_empty": "Tälle päivälle ei ole tariffihistoriaa.",
+      "history_empty": "Tälle aikavälille ei ole tariffihistoriaa.",
       "history_failed": "Tariffihistoriaa ei voitu ladata.",
       "history_sensor_missing": "Tämän keskittimen nykyisen hinnan anturia ei voitu tunnistaa.",
       "statistics_failed": "Vanhempia tuntikeskiarvoja ei voitu ladata. Saatavilla oleva yksityiskohtainen historia näytetään.",
       "source": "Lähde",
+      "daily_averages": "Päivittäiset keskiarvot",
+      "daily_averages_help": "Saatavilla olevien tietojen kestolla painotetut keskiarvot. Osittaisista päivistä puuttuvat tunnit ja valitun aikavälin ulkopuoliset ajat jätetään pois.",
+      "coverage": "Kattavuus",
+      "partial": "Osittainen",
       "unknown_unit": "Yksikköä ei tallennettu"
     }
   }

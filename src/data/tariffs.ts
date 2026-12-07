@@ -49,6 +49,107 @@ export function tariffDays(intervals: TariffInterval[], timeZone: string): Tarif
     }));
 }
 
+/** A continuous selected range, without splitting or inventing changes at midnight. */
+export function tariffRange(intervals: TariffInterval[], start: number, end: number): TariffDay[] {
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return [];
+  const rows = intervals
+    .map((interval) => ({
+      ...interval,
+      start: Math.max(start, Date.parse(interval.from)),
+      end: Math.min(end, Date.parse(interval.to)),
+    }))
+    .filter(
+      (interval) =>
+        Number.isFinite(interval.price) &&
+        Number.isFinite(interval.start) &&
+        Number.isFinite(interval.end) &&
+        interval.end > interval.start,
+    )
+    .sort((a, b) => a.start - b.start);
+  return rows.length
+    ? [{ date: `${new Date(start).toISOString()} – ${new Date(end).toISOString()}`, start, end, intervals: rows }]
+    : [];
+}
+
+export interface TariffDailyAverage {
+  date: string;
+  start: number;
+  average: number | null;
+  coverage: number;
+  partial: boolean;
+  statistics: boolean;
+}
+
+/** Weight each available price by its actual duration in an HA-local calendar day.
+ * Missing hours are never treated as zero; partial selections and today remain partial.
+ */
+export function tariffDailyAverages(
+  intervals: TariffInterval[],
+  timeZone: string,
+  start: number,
+  end: number,
+  now = Date.now(),
+): TariffDailyAverage[] {
+  end = Math.min(end, now);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return [];
+  // Parse once and walk sorted intervals directly; do not split/copy long
+  // carried states into daily intervals or convert timestamps back to strings.
+  const intervalsByTime = intervals
+    .map((interval) => ({
+      start: Date.parse(interval.from),
+      end: Date.parse(interval.to),
+      price: interval.price,
+      source: interval.source,
+    }))
+    .filter(
+      (interval) =>
+        Number.isFinite(interval.start) &&
+        Number.isFinite(interval.end) &&
+        Number.isFinite(interval.price) &&
+        interval.end > interval.start &&
+        interval.end > start &&
+        interval.start < end,
+    )
+    .sort((a, b) => a.start - b.start);
+  const rows: TariffDailyAverage[] = [];
+  let date = tariffDateKey(start, timeZone);
+  let first = 0;
+  while (true) {
+    const bounds = tariffDayBounds(date, timeZone);
+    if (bounds.start >= end) break;
+    const duration = bounds.end - bounds.start;
+    // Some timezone changes skip an entire calendar date.
+    if (duration > 0) {
+      while (first < intervalsByTime.length && intervalsByTime[first].end <= bounds.start) first++;
+      let covered = 0,
+        weighted = 0,
+        cursor = Math.max(start, bounds.start);
+      let statistics = false;
+      for (let index = first; index < intervalsByTime.length; index++) {
+        const interval = intervalsByTime[index];
+        if (interval.start >= Math.min(bounds.end, end)) break;
+        const from = Math.max(interval.start, cursor),
+          to = Math.min(interval.end, bounds.end, end);
+        if (to <= from) continue;
+        weighted += interval.price * (to - from);
+        covered += to - from;
+        cursor = to;
+        statistics ||= interval.source === 'statistics';
+      }
+      rows.push({
+        date,
+        start: bounds.start,
+        average: covered ? weighted / covered : null,
+        coverage: covered / duration,
+        partial: covered < duration - 1,
+        statistics,
+      });
+    }
+    date = shiftTariffDate(date, 1);
+  }
+  return rows;
+}
+
 /** Show local clock time; label the offset only when the local time occurs twice. */
 export function tariffTimeFormatter(
   locale: string,
@@ -114,9 +215,12 @@ export function tariffDayBounds(date: string, timeZone: string): { start: number
 
 /** Keep gaps and source boundaries, with vertical steps only at contiguous intervals. */
 export function tariffChart(day: TariffDay) {
-  const prices = day.intervals.map((interval) => interval.price);
-  const min = Math.min(...prices),
-    max = Math.max(...prices);
+  let min = Infinity,
+    max = -Infinity;
+  for (const interval of day.intervals) {
+    min = Math.min(min, interval.price);
+    max = Math.max(max, interval.price);
+  }
   const span = Math.max(max - min, Math.abs(min) * 0.1, 0.01);
   const power = 10 ** Math.floor(Math.log10(span / 4));
   const fraction = span / 4 / power;

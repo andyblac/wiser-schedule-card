@@ -194,16 +194,18 @@
       "no_currency": "Currency not configured",
       "history": "History",
       "date": "Date",
-      "previous_day": "Previous day",
-      "next_day": "Next day",
       "recorded": "Recorded changes",
       "hourly_averages": "Hourly averages",
       "mixed_history": "Recorded changes; hourly averages only before Recorder history.",
-      "history_empty": "No tariff history is available for this date.",
+      "history_empty": "No tariff history is available for this range.",
       "history_failed": "Unable to load tariff history.",
       "history_sensor_missing": "The current-price sensor could not be identified for this hub.",
       "statistics_failed": "Older hourly averages could not be loaded. Available Recorder history is shown.",
       "source": "Source",
+      "daily_averages": "Daily averages",
+      "daily_averages_help": "Duration-weighted averages of available data. Partial days exclude missing hours and times outside the selected range.",
+      "coverage": "Coverage",
+      "partial": "Partial",
       "unknown_unit": "Unit not recorded"
     }
   }

@@ -20,6 +20,25 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => window.ready);
     await page.clock.install({ time: new Date('2026-11-30T10:30:00Z') });
     await page.evaluate(() => {
+      // Contract stub only: HA supplies the real calendar/popover at runtime.
+      // Exercise loading it before History has ever been opened.
+      customElements.define(
+        'partial-panel-resolver',
+        class extends HTMLElement {
+          _getRoutes() {
+            return {
+              routes: {
+                history: {
+                  load: async () => {
+                    window.historyPickerLoads = (window.historyPickerLoads || 0) + 1;
+                    customElements.define('ha-date-range-nav', class extends HTMLElement {});
+                  },
+                },
+              },
+            };
+          }
+        },
+      );
       window.tariffData = {
         available: true,
         currency: 'GBP',
@@ -111,20 +130,50 @@ const assert = require('node:assert/strict');
     await button('Tariffs').click();
     await page.getByText('Read-only', { exact: true }).waitFor();
     const view = page.locator('wiser-tariff-schedule');
-    await view.locator('tbody tr').first().waitFor();
-    assert.equal(await view.locator('tbody tr').count(), 3);
+    const tab = (name) => view.getByRole('tab', { name, exact: true });
+    await view.locator('.intervals tbody tr').first().waitFor();
+    assert.equal(await view.locator('.intervals tbody tr').count(), 3);
     assert.match(await view.locator('.unit').first().innerText(), /GBP\/kWh/);
     assert.equal(await view.locator('tr[aria-current="time"]').count(), 1);
     assert.equal(await button('Add Schedule').count(), 0);
     assert.equal(await button('Export all schedules').count(), 0);
-    assert.match(await view.locator('tbody tr').first().innerText(), /00:00/); // HA timezone, not browser's EST.
+    assert.match(await view.locator('.intervals tbody tr').first().innerText(), /00:00/); // HA timezone, not browser's EST.
+    assert.equal(await view.getByRole('tablist').count(), 1);
+    assert.equal(await view.getByRole('tab').count(), 3);
+    assert.equal(await tab('Today').getAttribute('aria-selected'), 'true');
+    assert.equal(await tab('Today').getAttribute('tabindex'), '0');
+    assert.equal(await tab('Forecast').getAttribute('tabindex'), '-1');
+    const style = await tab('Today').evaluate((element) => {
+      const css = getComputedStyle(element);
+      return {
+        radius: css.borderRadius,
+        underline: css.borderBottomWidth,
+        background: css.backgroundColor,
+        font: css.fontSize,
+      };
+    });
+    assert.deepEqual(style, { radius: '0px', underline: '3px', background: 'rgba(0, 0, 0, 0)', font: '17px' });
+    const left = await view.getByRole('tablist').evaluate((element) => element.getBoundingClientRect().left);
+    const headingLeft = await view.locator('h2').evaluate((element) => element.getBoundingClientRect().left);
+    assert.ok(Math.abs(left - headingLeft) < 1, 'content tabs align with the view heading');
+    await tab('Today').focus();
+    await tab('Today').press('ArrowRight');
+    await view.getByRole('tab', { name: 'Forecast', exact: true, selected: true }).waitFor();
+    assert.equal(await tab('Forecast').evaluate((element) => element.getRootNode().activeElement === element), true);
+    await tab('Forecast').press('Home');
+    await view.getByRole('tab', { name: 'Today', exact: true, selected: true }).waitFor();
+    await tab('Today').press('End');
+    await view.getByRole('tab', { name: 'History', exact: true, selected: true }).waitFor();
+    await tab('History').press('ArrowRight');
+    await view.getByRole('tab', { name: 'Today', exact: true, selected: true }).waitFor();
+    assert.equal(await view.getByRole('tabpanel').getAttribute('aria-labelledby'), 'tariff-tab-current_day');
     await page.screenshot({ path: '/private/tmp/wiser-tariffs-desktop.png', fullPage: true });
     await page.setViewportSize({ width: 375, height: 850 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.screenshot({ path: '/private/tmp/wiser-tariffs-mobile.png', fullPage: true });
     console.log('PASS initial tariff view and screenshots');
-    await button('Forecast').click();
-    assert.equal(await view.locator('tbody tr').count(), 1);
+    await tab('Forecast').click();
+    assert.equal(await view.locator('.intervals tbody tr').count(), 1);
     assert.match(await view.locator('h3').innerText(), /December/);
     await page.evaluate(() => {
       tariffData.forecast = [];
@@ -152,11 +201,11 @@ const assert = require('node:assert/strict');
     await button('Overview').click();
     await button('Tariffs').waitFor();
     await button('Tariffs').click();
-    await view.locator('tbody tr').first().waitFor();
+    await view.locator('.intervals tbody tr').first().waitFor();
     // Panel mode uses the same view, without additional configuration.
     await page.evaluate(() => mountCard({ panel_mode: true, home_screen: 'schedules' }));
     await button('Tariffs').click();
-    await view.locator('tbody tr').first().waitFor();
+    await view.locator('.intervals tbody tr').first().waitFor();
     assert.equal(
       await page.evaluate(() =>
         fixture.calls.some((call) => /^wiser\/schedule\/(save|create|assign|delete|rename|copy)$/.test(call.type)),
@@ -168,16 +217,57 @@ const assert = require('node:assert/strict');
     assert.match(await view.locator('wiser-tariff-chart path.price-line').getAttribute('d'), / V /);
     assert.equal(await view.locator('wiser-tariff-chart path.now').count(), 1);
     assert.ok((await view.locator('wiser-tariff-chart .time-axis span').count()) >= 5);
-    await button('History').click();
-    await view.locator('tbody tr').first().waitFor();
-    const date = view.locator('input[type="date"]');
+    await tab('History').click();
+    await view.locator('.intervals tbody tr').first().waitFor();
+    const picker = view.locator('ha-date-range-nav');
+    assert.equal(await picker.count(), 1);
+    assert.equal(await page.evaluate(() => historyPickerLoads), 1);
+    assert.equal(await picker.getAttribute('time-picker'), '');
+    assert.equal(await picker.getAttribute('extended-presets'), '');
+    const selectRange = async (start, end) => {
+      await picker.evaluate(
+        (el, [start, end]) => {
+          el.dispatchEvent(
+            new CustomEvent('value-changed', {
+              detail: { value: { startDate: new Date(start), endDate: new Date(end) } },
+              bubbles: true,
+              composed: true,
+            }),
+          );
+        },
+        [start, end],
+      );
+    };
     const selectDate = async (value) => {
-      await date.fill(value);
-      await date.dispatchEvent('change');
+      const bounds = await picker.evaluate((el, value) => {
+        const zone = el.hass.config.time_zone || tariffData.time_zone;
+        // Match HA's local calendar independently of the browser timezone.
+        const midnight = (date) => {
+          const target = Date.parse(date + 'T00:00:00Z');
+          let time = target;
+          for (let i = 0; i < 3; i++) {
+            const text = new Intl.DateTimeFormat('sv-SE', {
+              timeZone: zone,
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              hourCycle: 'h23',
+            }).format(time);
+            time += target - Date.parse(text.replace(' ', 'T') + 'Z');
+          }
+          return time;
+        };
+        const next = new Date(Date.parse(value + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+        return [midnight(value), midnight(next)];
+      }, value);
+      await selectRange(...bounds);
     };
     await selectDate('2026-10-01');
     await view.getByRole('heading', { level: 3 }).filter({ hasText: 'October 1' }).waitFor();
-    assert.equal(await view.locator('tbody tr').count(), 4);
+    assert.equal(await view.locator('.intervals tbody tr').count(), 4);
     const requests = await page.evaluate(() =>
       fixture.calls.filter((call) => call.type === 'history/history_during_period'),
     );
@@ -195,20 +285,26 @@ const assert = require('node:assert/strict');
     assert.equal(await view.locator('wiser-tariff-chart path.price-line').count(), 2);
     await page.screenshot({ path: '/private/tmp/wiser-tariff-history-recorder-mobile.png', fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const daily = view.locator('.daily-averages');
+    assert.equal(await daily.locator('tbody tr').count(), 1);
+    assert.match(await daily.locator('tbody tr').innerText(), /95%.*Partial/s);
     await selectDate('2026-09-01');
     await view.getByRole('heading', { level: 3 }).filter({ hasText: 'September 1' }).waitFor();
-    assert.equal(await view.locator('tbody tr').count(), 24);
+    assert.equal(await view.locator('.intervals tbody tr').count(), 24);
     assert.equal(await view.locator('wiser-tariff-chart path.statistics').count(), 1);
     assert.match(await view.locator('.unit').first().innerText(), /Hourly averages/);
+    assert.match(await daily.locator('tbody tr').innerText(), /100%/);
+    assert.doesNotMatch(await daily.locator('tbody tr').innerText(), /Partial/);
+    assert.match(await daily.locator('tbody tr').innerText(), /Hourly averages/);
     await page.screenshot({ path: '/private/tmp/wiser-tariff-history-lts-mobile.png', fullPage: true });
     await selectDate('2026-09-30');
     await view.getByRole('heading', { level: 3 }).filter({ hasText: 'September 30' }).waitFor();
-    assert.equal(await view.locator('tbody tr').count(), 6); // four older partial-hour stats plus two raw intervals.
+    assert.equal(await view.locator('.intervals tbody tr').count(), 6); // four older partial-hour stats plus two raw intervals.
     assert.match(await view.locator('.unit').first().innerText(), /only before Recorder history/);
     assert.equal(await view.locator('wiser-tariff-chart path.statistics').count(), 1);
     await page.screenshot({ path: '/private/tmp/wiser-tariff-history-mixed-mobile.png', fullPage: true });
     await selectDate('2026-10-03');
-    await view.getByText('No tariff history is available for this date.', { exact: true }).waitFor();
+    await view.getByText('No tariff history is available for this range.', { exact: true }).waitFor();
     await selectDate('2026-10-04');
     await view.getByText('Unable to load tariff history.', { exact: true }).waitFor();
     // A slow old selection must never overwrite the newer selected date.
@@ -226,12 +322,11 @@ const assert = require('node:assert/strict');
     assert.match(await view.getByRole('heading', { level: 3 }).innerText(), /October 6/);
     await selectDate('2026-11-30');
     await view.getByRole('heading', { level: 3 }).filter({ hasText: 'November 30' }).waitFor();
-    assert.equal(await button('Next day').isDisabled(), true);
-    await button('Previous day').click();
+    await selectDate('2026-11-29');
     await view.getByRole('heading', { level: 3 }).filter({ hasText: 'November 29' }).waitFor();
-    await button('Today').click();
+    await tab('Today').click();
     await view.locator('tr[aria-current="time"]').waitFor();
-    assert.equal(await view.locator('tbody tr').count(), 3);
+    assert.equal(await view.locator('.intervals tbody tr').count(), 3);
     // HA preference updates must invalidate formatting/day caches without changing the price data.
     await page.evaluate(() => {
       const card = document.querySelector('wiser-schedule-card');
@@ -240,7 +335,7 @@ const assert = require('node:assert/strict');
       card.hass = hass;
     });
     await view.locator('.unit').first().filter({ hasText: 'Europe/Paris' }).waitFor();
-    assert.match(await view.locator('tbody td').first().innerText(), /01:00/);
+    assert.match(await view.locator('.intervals tbody td').first().innerText(), /01:00/);
     assert.equal(await view.locator('wiser-tariff-chart .time-axis .first').first().innerText(), '00:00');
     await page.evaluate(() => {
       tariffData.time_zone = 'Europe/Paris';
@@ -267,7 +362,7 @@ const assert = require('node:assert/strict');
     await page.evaluate(() => {
       document.querySelector('wiser-schedule-card').hass = makeHass();
     });
-    await button('History').click();
+    await tab('History').click();
     await selectDate('2026-10-01');
     await view.getByRole('heading', { level: 3 }).filter({ hasText: 'October 1' }).waitFor();
     await page.evaluate(() => {
@@ -275,12 +370,38 @@ const assert = require('node:assert/strict');
       hass.config.time_zone = 'Europe/Paris';
       document.querySelector('wiser-schedule-card').hass = hass;
     });
-    await page.waitForFunction(() =>
-      fixture.calls.some(
-        (call) => call.type === 'history/history_during_period' && call.start_time === '2026-09-30T22:00:00.000Z',
-      ),
+    await view.locator('.unit').first().filter({ hasText: 'Europe/Paris' }).waitFor();
+    const unchanged = await picker.evaluate((el) => el.startDate.toISOString());
+    assert.equal(unchanged, '2026-09-30T23:00:00.000Z', 'timezone changes preserve selected instants');
+    await selectRange('2026-10-01T09:15:00Z', '2026-10-03T18:45:00Z');
+    await view.getByRole('heading', { level: 3 }).filter({ hasText: 'October 3' }).waitFor();
+    assert.equal(await view.getByRole('heading', { level: 3 }).count(), 1);
+    assert.equal(await view.locator('wiser-tariff-chart').count(), 1);
+    assert.equal(await view.locator('table.intervals').count(), 1);
+    assert.equal(await view.locator('.daily-averages tbody tr').count(), 3);
+    const chart = view.locator('wiser-tariff-chart');
+    assert.match(await chart.locator('.time-axis .first').innerText(), /Oct 1.*11:15/s);
+    assert.match(await chart.locator('.time-axis .last').innerText(), /Oct 3.*20:45/s);
+    assert.match(await view.locator('.intervals tbody td').first().innerText(), /Oct 1, 2026 11:15/);
+    assert.match(
+      await view.locator('.intervals tbody tr').last().locator('td').nth(1).innerText(),
+      /Oct 3, 2026 20:45/,
     );
-    await view.getByRole('heading', { level: 3 }).filter({ hasText: 'October 1' }).waitFor();
+    assert.equal(await chart.evaluate((el) => el.day.start), Date.parse('2026-10-01T09:15:00Z'));
+    assert.equal(await chart.evaluate((el) => el.day.end), Date.parse('2026-10-03T18:45:00Z'));
+    await page.screenshot({ path: '/private/tmp/wiser-tariff-history-range-mobile.png', fullPage: true });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.screenshot({ path: '/private/tmp/wiser-tariff-history-range-desktop.png', fullPage: true });
+    const rangeQuery = await page.evaluate(() =>
+      fixture.calls.filter((c) => c.type === 'history/history_during_period').at(-1),
+    );
+    assert.equal(rangeQuery.start_time, '2026-10-01T09:15:00.000Z');
+    assert.equal(rangeQuery.end_time, '2026-10-03T18:45:00.000Z');
+    const queryCount = await page.evaluate(() => fixture.calls.length);
+    await selectRange('2026-10-03T18:45:00Z', '2026-10-01T09:15:00Z');
+    await page.waitForTimeout(50);
+    assert.equal(await page.evaluate(() => fixture.calls.length), queryCount, 'invalid ranges ignored');
     console.log(
       'PASS live timezone/locale updates, API timezone fallback and history refetch for the new HA-local day',
     );

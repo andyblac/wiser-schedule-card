@@ -194,16 +194,18 @@
       "no_currency": "Valuta er ikke konfigureret",
       "history": "Historik",
       "date": "Dato",
-      "previous_day": "Forrige dag",
-      "next_day": "Næste dag",
       "recorded": "Registrerede ændringer",
       "hourly_averages": "Timegennemsnit",
       "mixed_history": "Registrerede ændringer; timegennemsnit kun før den detaljerede historik.",
-      "history_empty": "Ingen tarifhistorik er tilgængelig for denne dato.",
+      "history_empty": "Ingen tarifhistorik er tilgængelig for denne periode.",
       "history_failed": "Tarifhistorikken kunne ikke indlæses.",
       "history_sensor_missing": "Sensoren for den aktuelle pris kunne ikke identificeres for denne hub.",
       "statistics_failed": "Ældre timegennemsnit kunne ikke indlæses. Den tilgængelige detaljerede historik vises.",
       "source": "Kilde",
+      "daily_averages": "Daglige gennemsnit",
+      "daily_averages_help": "Varighedsvægtede gennemsnit af tilgængelige data. Delvise dage udelader manglende timer og tid uden for det valgte interval.",
+      "coverage": "Dækning",
+      "partial": "Delvis",
       "unknown_unit": "Enhed ikke registreret"
     }
   }

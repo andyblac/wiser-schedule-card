@@ -3,7 +3,7 @@ import { property } from 'lit/decorators.js';
 import type { HomeAssistant } from 'custom-card-helpers';
 import { customElement } from './register-element';
 import { localizeForHass } from '../localize/localize';
-import { tariffChart, tariffTimeFormatter, type TariffDay } from '../data/tariffs';
+import { tariffChart, tariffTimeFormatter, tariffDateKey, type TariffDay } from '../data/tariffs';
 
 @customElement('wiser-tariff-chart')
 export class TariffChart extends LitElement {
@@ -12,6 +12,7 @@ export class TariffChart extends LitElement {
   @property({ attribute: false }) unit: string | null = null;
   @property({ attribute: false }) now = Date.now();
   @property() timeZone = 'UTC';
+  @property({ type: Boolean }) range = false;
   private geometry?: { day: TariffDay; chart: ReturnType<typeof tariffChart> };
   protected render() {
     if (!this.day?.intervals.length) return html``;
@@ -26,18 +27,30 @@ export class TariffChart extends LitElement {
       hour12,
       this.day.intervals.some((interval) => interval.source === 'recorder'),
     );
+    const dates = new Intl.DateTimeFormat(locale, {
+      timeZone: zone,
+      month: 'short',
+      day: 'numeric',
+      ...(tariffDateKey(this.day.start, zone).slice(0, 4) !== tariffDateKey(this.day.end, zone).slice(0, 4)
+        ? { year: 'numeric' }
+        : {}),
+    });
+    const multipleDates = this.range && tariffDateKey(this.day.start, zone) !== tariffDateKey(this.day.end, zone);
+    const detail = (value: number) => (this.range ? `${dates.format(value)} ${detailTime(value)}` : detailTime(value));
     const price = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format;
     const label = (key: string) => localizeForHass(this.hass, 'wiser.tariffs.' + key);
     if (this.geometry?.day !== this.day) this.geometry = { day: this.day, chart: tariffChart(this.day) };
     const chart = this.geometry.chart;
     const step =
       (new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12 }).resolvedOptions().hour12 ? 6 : 3) * 3600000;
-    const ticks = Array.from(
-      { length: Math.ceil((this.day.end - this.day.start) / step) },
-      (_, index) => this.day.start + index * step,
-    )
-      .filter((value) => this.day.end - value >= step / 2)
-      .concat(this.day.end);
+    const ticks = this.range
+      ? Array.from({ length: 5 }, (_, i) => this.day.start + ((this.day.end - this.day.start) * i) / 4)
+      : Array.from(
+          { length: Math.ceil((this.day.end - this.day.start) / step) },
+          (_, index) => this.day.start + index * step,
+        )
+          .filter((value) => this.day.end - value >= step / 2)
+          .concat(this.day.end);
     const current = this.now >= this.day.start && this.now < this.day.end;
     return html` <p class="unit">${this.unit || label('unknown_unit')}</p>
       <div class="chart">
@@ -58,17 +71,17 @@ export class TariffChart extends LitElement {
               (
                 interval,
               ) => svg`<rect class="hit-area" x=${chart.x(interval.start)} y="0" width=${chart.x(interval.end) - chart.x(interval.start)} height="220">
-              <title>${`${detailTime(interval.start)} – ${detailTime(interval.end)}: ${price(interval.price)} ${this.unit || ''} · ${label(interval.source === 'statistics' ? 'hourly_averages' : interval.source === 'recorder' ? 'recorded' : 'price')}`}</title>
+              <title>${`${detail(interval.start)} – ${detail(interval.end)}: ${price(interval.price)} ${this.unit || ''} · ${label(interval.source === 'statistics' ? 'hourly_averages' : interval.source === 'recorder' ? 'recorded' : 'price')}`}</title>
             </rect>`,
             )}
           </svg>
-          <div class="time-axis">
+          <div class=${`time-axis ${multipleDates ? 'range-axis' : ''}`}>
             ${ticks.map(
               (value) =>
                 html`<span
                   class=${value === this.day.start ? 'first' : value === this.day.end ? 'last' : ''}
                   style=${`left:${chart.x(value) / 10}%`}
-                  >${time(value)}</span
+                  >${multipleDates ? html`<small class="tick-date">${dates.format(value)}</small>` : ''}${time(value)}</span
                 >`,
             )}
           </div>
@@ -152,6 +165,13 @@ export class TariffChart extends LitElement {
       height: 34px;
       color: var(--secondary-text-color);
       font-size: 0.7rem;
+    }
+    .tick-date {
+      display: block;
+      font: inherit;
+    }
+    .range-axis {
+      height: 48px;
     }
     .time-axis span {
       position: absolute;
