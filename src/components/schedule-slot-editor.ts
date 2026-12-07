@@ -1411,18 +1411,10 @@ export class ScheduleSlotEditor extends LitElement {
     const originalTargetSlots = [...targetDay.slots].sort(
       (left, right) => stringToTime(left.Time) - stringToTime(right.Time),
     );
-    let restoreSetpoint = get_setpoint(targetDay, -1, this.schedule!);
-    let restoreUpperSetpoint: string | number | undefined;
-    let restorePassiveScheduled: boolean | undefined;
-    let restorePassiveMode: boolean | undefined;
-    let restorePassiveStrategy: ScheduleSlot['PassiveStrategy'];
+    let restoreSlot = find_previous_slot(targetDay, this.schedule!);
     for (const targetSlot of originalTargetSlots) {
       if (stringToTime(targetSlot.Time) <= endTime) {
-        restoreSetpoint = targetSlot.Setpoint;
-        restoreUpperSetpoint = targetSlot.UpperSetpoint;
-        restorePassiveScheduled = targetSlot.PassiveScheduled;
-        restorePassiveMode = targetSlot.PassiveMode;
-        restorePassiveStrategy = targetSlot.PassiveStrategy;
+        restoreSlot = targetSlot;
       } else break;
     }
 
@@ -1431,23 +1423,25 @@ export class ScheduleSlotEditor extends LitElement {
       return time < startTime || time >= endTime;
     });
     copiedSlots.push({
+      ...source,
       Time: timeToStringShort(startTime),
-      Setpoint: source.Setpoint,
-      UpperSetpoint: source.UpperSetpoint,
-      PassiveScheduled: source.PassiveScheduled,
-      PassiveMode: source.PassiveMode,
-      PassiveStrategy: source.PassiveStrategy,
+      // Capture inherited room settings too: replacing the last explicit
+      // passive period must not leave PassiveControl with no scheduled slots.
+      ...(this.schedule!.PassiveControl
+        ? {
+            PassiveScheduled: true,
+            PassiveMode: this.effectivePassiveMode(source),
+            PassiveStrategy: this.effectivePassiveStrategy(source),
+          }
+        : {}),
       SpecialTime: '',
     });
 
     if (endTime < SEC_PER_DAY && !copiedSlots.some((targetSlot) => stringToTime(targetSlot.Time) === endTime)) {
       copiedSlots.push({
+        ...restoreSlot,
         Time: timeToStringShort(endTime),
-        Setpoint: restoreSetpoint,
-        UpperSetpoint: restoreUpperSetpoint,
-        PassiveScheduled: restorePassiveScheduled,
-        PassiveMode: restorePassiveMode,
-        PassiveStrategy: restorePassiveStrategy,
+        Setpoint: restoreSlot?.Setpoint ?? 'Unknown',
         SpecialTime: '',
       });
     }
