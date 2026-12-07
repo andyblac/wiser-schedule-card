@@ -97,7 +97,12 @@ export function color_map(
     );
   } else {
     if (parseFloat(setPoint) == -20) {
-      return '138, 138, 138';
+      if (type !== 'heating') return '138,138,138,1';
+      return hexToRgbString(
+        isHex(colors.frost_protection_color || '')
+          ? colors.frost_protection_color!
+          : DEFAULT_SCHEDULE_COLORS.frost_protection,
+      );
     }
     // Hot water uses the same warm palette as heating, but across an
     // appropriate absolute range so 35°C does not appear fully hot.

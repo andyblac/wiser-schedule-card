@@ -8,6 +8,7 @@ export const SEC_PER_DAY = 86400;
 export const SEC_PER_HOUR = 3600;
 export const MAX_SCHEDULE_SLOTS_PER_DAY = 8;
 export const DEFAULT_SCHEDULE_COLORS = {
+  frost_protection: '#557388',
   low: '#ebb900',
   high: '#eb4500',
   on: '#43a047',

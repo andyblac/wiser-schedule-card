@@ -133,6 +133,7 @@
       "admin_only": "Solo los administradores pueden gestionar horarios",
       "theme_colors": "Usa colores de tema",
       "temperature_colors": "Temperaturas",
+      "frost_protection": "Protección contra heladas",
       "control_colors": "Controles",
       "hot_water_colors": "agua caliente",
       "lighting_colors": "Iluminación",
