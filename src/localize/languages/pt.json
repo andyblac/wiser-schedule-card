@@ -180,6 +180,34 @@
       "unassigned": "Nenhuma programação atribuída",
       "resume": "Retomar agendamento",
       "failed": "Não é possível alterar o modo de aquecimento."
+    },
+    "tariffs": {
+      "title": "Tarifas",
+      "today": "Hoje",
+      "forecast": "Previsão",
+      "read_only": "Só de leitura",
+      "empty": "Não existem intervalos de tarifas disponíveis.",
+      "unavailable": "Dados de tarifas indisponíveis.",
+      "current_price": "Preço atual",
+      "daily_average": "Média diária",
+      "price": "Preço",
+      "current": "Atual",
+      "no_currency": "Moeda não configurada",
+      "history": "Histórico",
+      "date": "Data",
+      "recorded": "Alterações registadas",
+      "hourly_averages": "Médias horárias",
+      "mixed_history": "Alterações registadas; médias horárias apenas antes do histórico detalhado.",
+      "history_empty": "Não existe histórico de tarifas disponível para este período.",
+      "history_failed": "Não foi possível carregar o histórico de tarifas.",
+      "history_sensor_missing": "Não foi possível identificar o sensor do preço atual deste hub.",
+      "statistics_failed": "Não foi possível carregar as médias horárias anteriores. É apresentado o histórico detalhado disponível.",
+      "source": "Origem",
+      "daily_averages": "Médias diárias",
+      "daily_averages_help": "Médias ponderadas pela duração dos dados disponíveis. Os dias parciais excluem as horas sem dados e os períodos fora do intervalo selecionado.",
+      "coverage": "Cobertura",
+      "partial": "Parcial",
+      "unknown_unit": "Unidade não registada"
     }
   }
 }

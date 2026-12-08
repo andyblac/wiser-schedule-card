@@ -19,6 +19,7 @@ import {
   fetchRoomsList,
   fetchDeviceList,
   fetchSchedules,
+  fetchTariffs,
   fetchScheduleById,
   assignSchedule,
 } from '../data/websockets';
@@ -57,6 +58,7 @@ export class RoomSchedules extends SubscribeMixin(LitElement) {
   @state() private devices: (Room & { kind: string })[] = [];
   @state() private rooms: Room[] = [];
   @state() private schedules: Schedule[] = [];
+  @state() private tariffsAvailable = false;
   @state() private loading = true;
   @state() private loaded = false;
   @state() private error = '';
@@ -161,17 +163,19 @@ export class RoomSchedules extends SubscribeMixin(LitElement) {
     this.error = '';
     try {
       await loadHaControls();
-      const [rooms, schedules, sun, roomControlEntities, ...deviceLists] = await Promise.all([
+      const [rooms, schedules, sun, roomControlEntities, tariffs, ...deviceLists] = await Promise.all([
         fetchRoomsList(this.hass, this.config.hub),
         fetchSchedules(this.hass, this.config.hub),
         fetchSunTimes(this.hass, this.config.hub).catch(() => undefined),
         fetchRoomControlEntities(this.hass, this.config.hub).catch(() => ({ climates: [], passiveStrategies: [] })),
+        fetchTariffs(this.hass, this.config.hub).catch(() => undefined),
         ...['lighting', 'onoff', 'shutters'].map((kind) => fetchDeviceList(this.hass!, this.config.hub, kind)),
       ]);
       const details = await Promise.all(
         schedules.map((schedule) => fetchScheduleById(this.hass!, this.config.hub, schedule.Type, schedule.Id)),
       );
       if (request !== this.requestId) return;
+      this.tariffsAvailable = !!tariffs?.available;
       this.rooms = [...rooms].sort((a, b) => a.Name.localeCompare(b.Name));
       this.schedules = details;
       this.sun = sun;
@@ -496,6 +500,7 @@ export class RoomSchedules extends SubscribeMixin(LitElement) {
         <wiser-home-navigation
           .hass=${this.hass}
           active="overview"
+          .tariffsAvailable=${this.tariffsAvailable}
           @home-view-changed=${(event: CustomEvent) => {
             if (event.detail !== 'overview') return;
             event.stopPropagation();

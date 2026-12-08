@@ -180,6 +180,34 @@
       "unassigned": "Ingen tidsplan tildelt",
       "resume": "Gjenoppta tidsplanen",
       "failed": "Kan ikke endre varmemodus."
+    },
+    "tariffs": {
+      "title": "Tariffer",
+      "today": "I dag",
+      "forecast": "Prognose",
+      "read_only": "Skrivebeskyttet",
+      "empty": "Ingen tariffintervaller tilgjengelig.",
+      "unavailable": "Tariffdata er ikke tilgjengelig.",
+      "current_price": "Gjeldende pris",
+      "daily_average": "Dagsgjennomsnitt",
+      "price": "Pris",
+      "current": "Gjeldende",
+      "no_currency": "Valuta er ikke konfigurert",
+      "history": "Historikk",
+      "date": "Dato",
+      "recorded": "Registrerte endringer",
+      "hourly_averages": "Timegjennomsnitt",
+      "mixed_history": "Registrerte endringer; timegjennomsnitt bare før den detaljerte historikken.",
+      "history_empty": "Ingen tariffhistorikk er tilgjengelig for denne perioden.",
+      "history_failed": "Kunne ikke laste tariffhistorikken.",
+      "history_sensor_missing": "Sensoren for gjeldende pris kunne ikke identifiseres for denne huben.",
+      "statistics_failed": "Eldre timegjennomsnitt kunne ikke lastes. Tilgjengelig detaljert historikk vises.",
+      "source": "Kilde",
+      "daily_averages": "Daglige gjennomsnitt",
+      "daily_averages_help": "Varighetsvektede gjennomsnitt av tilgjengelige data. Delvise dager utelater manglende timer og tid utenfor det valgte intervallet.",
+      "coverage": "Dekning",
+      "partial": "Delvis",
+      "unknown_unit": "Enhet ikke registrert"
     }
   }
 }

@@ -180,6 +180,34 @@
       "unassigned": "Aikataulua ei ole määritetty",
       "resume": "Jatka aikataulua",
       "failed": "Lämmitystilaa ei voi vaihtaa."
+    },
+    "tariffs": {
+      "title": "Tariffit",
+      "today": "Tänään",
+      "forecast": "Ennuste",
+      "read_only": "Vain luku",
+      "empty": "Tariffijaksoja ei ole saatavilla.",
+      "unavailable": "Tariffitietoja ei ole saatavilla.",
+      "current_price": "Nykyinen hinta",
+      "daily_average": "Päivän keskiarvo",
+      "price": "Hinta",
+      "current": "Nykyinen",
+      "no_currency": "Valuuttaa ei ole määritetty",
+      "history": "Historia",
+      "date": "Päivämäärä",
+      "recorded": "Tallennetut muutokset",
+      "hourly_averages": "Tuntikeskiarvot",
+      "mixed_history": "Tallennetut muutokset; tuntikeskiarvot vain yksityiskohtaista historiaa vanhemmille ajoille.",
+      "history_empty": "Tälle aikavälille ei ole tariffihistoriaa.",
+      "history_failed": "Tariffihistoriaa ei voitu ladata.",
+      "history_sensor_missing": "Tämän keskittimen nykyisen hinnan anturia ei voitu tunnistaa.",
+      "statistics_failed": "Vanhempia tuntikeskiarvoja ei voitu ladata. Saatavilla oleva yksityiskohtainen historia näytetään.",
+      "source": "Lähde",
+      "daily_averages": "Päivittäiset keskiarvot",
+      "daily_averages_help": "Saatavilla olevien tietojen kestolla painotetut keskiarvot. Osittaisista päivistä puuttuvat tunnit ja valitun aikavälin ulkopuoliset ajat jätetään pois.",
+      "coverage": "Kattavuus",
+      "partial": "Osittainen",
+      "unknown_unit": "Yksikköä ei tallennettu"
     }
   }
 }

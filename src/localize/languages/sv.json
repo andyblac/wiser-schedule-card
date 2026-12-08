@@ -180,6 +180,34 @@
       "unassigned": "Inget schema tilldelat",
       "resume": "Återuppta schema",
       "failed": "Det går inte att ändra värmeläge."
+    },
+    "tariffs": {
+      "title": "Tariffer",
+      "today": "Idag",
+      "forecast": "Prognos",
+      "read_only": "Skrivskyddad",
+      "empty": "Inga tariffintervall tillgängliga.",
+      "unavailable": "Tariffdata är inte tillgängliga.",
+      "current_price": "Aktuellt pris",
+      "daily_average": "Dagsmedelvärde",
+      "price": "Pris",
+      "current": "Aktuell",
+      "no_currency": "Valuta är inte konfigurerad",
+      "history": "Historik",
+      "date": "Datum",
+      "recorded": "Registrerade ändringar",
+      "hourly_averages": "Timmedelvärden",
+      "mixed_history": "Registrerade ändringar; timmedelvärden endast före den detaljerade historiken.",
+      "history_empty": "Ingen tariffhistorik är tillgänglig för denna period.",
+      "history_failed": "Kunde inte läsa in tariffhistoriken.",
+      "history_sensor_missing": "Sensorn för aktuellt pris kunde inte identifieras för denna hubb.",
+      "statistics_failed": "Äldre timmedelvärden kunde inte läsas in. Tillgänglig detaljerad historik visas.",
+      "source": "Källa",
+      "daily_averages": "Dagliga medelvärden",
+      "daily_averages_help": "Tidsvägda medelvärden av tillgängliga data. Delvisa dagar utesluter saknade timmar och tider utanför det valda intervallet.",
+      "coverage": "Täckning",
+      "partial": "Delvis",
+      "unknown_unit": "Enhet inte registrerad"
     }
   }
 }

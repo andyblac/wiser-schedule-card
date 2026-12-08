@@ -180,6 +180,34 @@
       "unassigned": "Geen schema toegewezen",
       "resume": "Hervat schema",
       "failed": "Kan de verwarmingsmodus niet wijzigen."
+    },
+    "tariffs": {
+      "title": "Tarieven",
+      "today": "Vandaag",
+      "forecast": "Verwachting",
+      "read_only": "Alleen-lezen",
+      "empty": "Geen tariefintervallen beschikbaar.",
+      "unavailable": "Tariefgegevens niet beschikbaar.",
+      "current_price": "Huidige prijs",
+      "daily_average": "Daggemiddelde",
+      "price": "Prijs",
+      "current": "Huidig",
+      "no_currency": "Valuta niet ingesteld",
+      "history": "Geschiedenis",
+      "date": "Datum",
+      "recorded": "Vastgelegde wijzigingen",
+      "hourly_averages": "Uurgemiddelden",
+      "mixed_history": "Vastgelegde wijzigingen; uurgemiddelden alleen vóór de gedetailleerde geschiedenis.",
+      "history_empty": "Geen tariefgeschiedenis beschikbaar voor deze periode.",
+      "history_failed": "De tariefgeschiedenis kon niet worden geladen.",
+      "history_sensor_missing": "De sensor voor de huidige prijs kon voor deze hub niet worden gevonden.",
+      "statistics_failed": "Oudere uurgemiddelden konden niet worden geladen. De beschikbare gedetailleerde geschiedenis wordt getoond.",
+      "source": "Bron",
+      "daily_averages": "Dagelijkse gemiddelden",
+      "daily_averages_help": "Naar tijdsduur gewogen gemiddelden van beschikbare gegevens. Gedeeltelijke dagen sluiten ontbrekende uren en tijden buiten de geselecteerde periode uit.",
+      "coverage": "Dekking",
+      "partial": "Gedeeltelijk",
+      "unknown_unit": "Eenheid niet vastgelegd"
     }
   }
 }

@@ -23,6 +23,7 @@ export const DEFAULT_SCHEDULE_COLORS = {
 
 export enum EViews {
   Overview = 'OVERVIEW',
+  Tariffs = 'TARIFFS',
   RoomSchedule = 'ROOM_SCHEDULE',
   ScheduleEdit = 'SCHEDULE_EDIT',
   ScheduleCopy = 'SCHEDULE_COPY',

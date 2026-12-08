@@ -180,6 +180,34 @@
       "unassigned": "No hay horario asignado",
       "resume": "Reanudar cronograma",
       "failed": "No se puede cambiar el modo de calefacción."
+    },
+    "tariffs": {
+      "title": "Tarifas",
+      "today": "Hoy",
+      "forecast": "Previsión",
+      "read_only": "Solo lectura",
+      "empty": "No hay intervalos de tarifas disponibles.",
+      "unavailable": "Datos de tarifas no disponibles.",
+      "current_price": "Precio actual",
+      "daily_average": "Media diaria",
+      "price": "Precio",
+      "current": "Actual",
+      "no_currency": "Moneda sin configurar",
+      "history": "Historial",
+      "date": "Fecha",
+      "recorded": "Cambios registrados",
+      "hourly_averages": "Medias horarias",
+      "mixed_history": "Cambios registrados; medias horarias solo antes del historial detallado.",
+      "history_empty": "No hay historial de tarifas disponible para este período.",
+      "history_failed": "No se pudo cargar el historial de tarifas.",
+      "history_sensor_missing": "No se pudo identificar el sensor de precio actual de este hub.",
+      "statistics_failed": "No se pudieron cargar las medias horarias anteriores. Se muestra el historial detallado disponible.",
+      "source": "Fuente",
+      "daily_averages": "Promedios diarios",
+      "daily_averages_help": "Promedios ponderados por la duración de los datos disponibles. Los días parciales excluyen las horas sin datos y los períodos fuera del intervalo seleccionado.",
+      "coverage": "Cobertura",
+      "partial": "Parcial",
+      "unknown_unit": "Unidad no registrada"
     }
   }
 }
