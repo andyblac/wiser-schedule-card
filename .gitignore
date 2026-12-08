@@ -3,3 +3,4 @@
 stats.html
 .DS_Store
 .dev-build.json
+/dist/
