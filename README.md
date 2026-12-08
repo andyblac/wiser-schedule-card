@@ -188,3 +188,16 @@ Use **Hide card background** in Appearance to make the outer card transparent. T
 The card bundle also registers `wiser-schedules-panel`. Its source is `src/wiser-schedules-panel.js` and it is released with the card so both use the same editor API. The Wiser integration registers the sidebar route and saves panel preferences in its config entries through `wiser/panel/configure`. Dashboard cards retain their own configuration. Updates to the card and panel are handled together by the main integration’s update mechanism.
 
 Compiled card builds include a `WISER-CARD-VERSION` comment containing the card name and build version. The Wiser integration reads this marker to update the resource URL automatically, without relying on minified variable names or editor text.
+
+## Build commands
+
+Run from this repository with Node dependencies already installed:
+
+```sh
+node scripts/build.mjs --dev
+node scripts/build.mjs --release
+```
+
+The dev command advances the development version; the release command prepares
+its final release version. `npm run build:dev` and `npm run build:release` call
+these same scripts. Builds use the existing Rollup configuration and versioning.
