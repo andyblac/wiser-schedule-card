@@ -1,3 +1,5 @@
+const { tmpdir } = require('node:os');
+const path = require('node:path');
 const { chromium } = require('playwright');
 const { createServer } = require('node:http');
 const { readFile } = require('node:fs/promises');
@@ -167,10 +169,10 @@ const assert = require('node:assert/strict');
     await tab('History').press('ArrowRight');
     await view.getByRole('tab', { name: 'Today', exact: true, selected: true }).waitFor();
     assert.equal(await view.getByRole('tabpanel').getAttribute('aria-labelledby'), 'tariff-tab-current_day');
-    await page.screenshot({ path: '/private/tmp/wiser-tariffs-desktop.png', fullPage: true });
+    await page.screenshot({ path: path.join(tmpdir(), 'wiser-tariffs-desktop.png'), fullPage: true });
     await page.setViewportSize({ width: 375, height: 850 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    await page.screenshot({ path: '/private/tmp/wiser-tariffs-mobile.png', fullPage: true });
+    await page.screenshot({ path: path.join(tmpdir(), 'wiser-tariffs-mobile.png'), fullPage: true });
     console.log('PASS initial tariff view and screenshots');
     await tab('Forecast').click();
     assert.equal(await view.locator('.intervals tbody tr').count(), 1);
@@ -283,7 +285,7 @@ const assert = require('node:assert/strict');
     );
     // Missing readings remain visible gaps in the recorded line, not synthetic hourly fills.
     assert.equal(await view.locator('wiser-tariff-chart path.price-line').count(), 2);
-    await page.screenshot({ path: '/private/tmp/wiser-tariff-history-recorder-mobile.png', fullPage: true });
+    await page.screenshot({ path: path.join(tmpdir(), 'wiser-tariff-history-recorder-mobile.png'), fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     const daily = view.locator('.daily-averages');
     assert.equal(await daily.locator('tbody tr').count(), 1);
@@ -296,13 +298,13 @@ const assert = require('node:assert/strict');
     assert.match(await daily.locator('tbody tr').innerText(), /100%/);
     assert.doesNotMatch(await daily.locator('tbody tr').innerText(), /Partial/);
     assert.match(await daily.locator('tbody tr').innerText(), /Hourly averages/);
-    await page.screenshot({ path: '/private/tmp/wiser-tariff-history-lts-mobile.png', fullPage: true });
+    await page.screenshot({ path: path.join(tmpdir(), 'wiser-tariff-history-lts-mobile.png'), fullPage: true });
     await selectDate('2026-09-30');
     await view.getByRole('heading', { level: 3 }).filter({ hasText: 'September 30' }).waitFor();
     assert.equal(await view.locator('.intervals tbody tr').count(), 6); // four older partial-hour stats plus two raw intervals.
     assert.match(await view.locator('.unit').first().innerText(), /only before Recorder history/);
     assert.equal(await view.locator('wiser-tariff-chart path.statistics').count(), 1);
-    await page.screenshot({ path: '/private/tmp/wiser-tariff-history-mixed-mobile.png', fullPage: true });
+    await page.screenshot({ path: path.join(tmpdir(), 'wiser-tariff-history-mixed-mobile.png'), fullPage: true });
     await selectDate('2026-10-03');
     await view.getByText('No tariff history is available for this range.', { exact: true }).waitFor();
     await selectDate('2026-10-04');
@@ -389,10 +391,10 @@ const assert = require('node:assert/strict');
     );
     assert.equal(await chart.evaluate((el) => el.day.start), Date.parse('2026-10-01T09:15:00Z'));
     assert.equal(await chart.evaluate((el) => el.day.end), Date.parse('2026-10-03T18:45:00Z'));
-    await page.screenshot({ path: '/private/tmp/wiser-tariff-history-range-mobile.png', fullPage: true });
+    await page.screenshot({ path: path.join(tmpdir(), 'wiser-tariff-history-range-mobile.png'), fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.screenshot({ path: '/private/tmp/wiser-tariff-history-range-desktop.png', fullPage: true });
+    await page.screenshot({ path: path.join(tmpdir(), 'wiser-tariff-history-range-desktop.png'), fullPage: true });
     const rangeQuery = await page.evaluate(() =>
       fixture.calls.filter((c) => c.type === 'history/history_during_period').at(-1),
     );
