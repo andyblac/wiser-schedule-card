@@ -90,6 +90,7 @@ test('optional slider checkbox uses native Enable plus its translated field labe
     'lit':{LitElement:class{},html,css:html},
     'lit/decorators.js':{property:()=>()=>{}},
     '../styles':{commonStyle:[]},
+    '../data/format-number':{formatScheduleValue:()=>''},
     'custom-card-helpers':{fireEvent:()=>{}},
   })[name],exports);
   for(const language of languages){

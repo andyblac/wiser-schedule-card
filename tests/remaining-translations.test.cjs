@@ -1,0 +1,102 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync,readdirSync}=require('node:fs');
+const {resolve,dirname}=require('node:path');
+const ts=require('typescript');
+const nativeHelpers=require('custom-card-helpers');
+const root=resolve(__dirname,'../src');
+const languages=readdirSync(resolve(root,'localize/languages')).filter(file=>file.endsWith('.json')).map(file=>file.slice(0,-5));
+const logs=[],elements=new Map(),host={};
+const cache=new Map();
+function load(file){
+  if(cache.has(file))return cache.get(file);
+  if(file.endsWith('.json'))return JSON.parse(readFileSync(file,'utf8'));
+  const output=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2017,esModuleInterop:true}}).outputText;
+  const exports={};cache.set(file,exports);
+  new Function('require','exports','console','localStorage','customElements','window',output)(name=>name==='custom-card-helpers'?nativeHelpers:load(resolve(dirname(file),name)+(name.endsWith('.json')?'':'.ts')),exports,{error:(...args)=>logs.push(args)},{getItem:()=>JSON.stringify('en')},{get:name=>elements.get(name)},host);
+  return exports;
+}
+const {localizeForHass}=load(resolve(root,'localize/localize.ts'));
+const {formatScheduleValue}=load(resolve(root,'data/format-number.ts'));
+const controls=load(resolve(root,'components/ha-controls.ts'));
+const profile=language=>({language:'en',locale:{language,number_format:'language',time_format:'24'},localize:key=>`${language}: ${key}`});
+
+test('loader failures use the current HA user language and retain English diagnostic text',()=>{
+  const error=new controls.HaControlsLoadError('Home Assistant controls could not be loaded. Please retry.');
+  for(const language of languages){
+    const hass=profile(language);
+    assert.equal(controls.controlsLoadErrorMessage(hass,error),localizeForHass(hass,'common.load_failed'));
+    assert.equal(error.message,'Home Assistant controls could not be loaded. Please retry.');
+    assert.equal(logs.at(-1).at(-1),error);
+  }
+});
+test('native controls loading can retry after failure and preserves its English cause',async()=>{
+  await assert.rejects(controls.loadHaControls(),error=>error instanceof controls.HaControlsLoadError);
+  const cause=new Error('English chunk loading diagnostic');host.loadCardHelpers=async()=>{throw cause;};
+  let failure;try{await controls.loadHaControls();}catch(error){failure=error;}
+  assert.equal(failure.cause,cause);
+  controls.controlsLoadErrorMessage(profile('fr'),failure);assert.equal(logs.at(-1).at(-1),cause);
+  elements.set('ha-selector',{});await controls.loadHaControls();
+});
+test('the unavailable-integration banner follows hass.locale instead of stale browser storage',()=>{
+  const source=readFileSync(resolve(root,'wiser-schedule-card.ts'),'utf8');
+  const start=source.indexOf('  protected render():');
+  const end=source.indexOf('    if (this._view ===',start);
+  const fragment=`export class Card {${source.slice(start,end)}return '';}}`;
+  const output=ts.transpileModule(fragment,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2017}}).outputText;
+  const exports={};const html=(parts,...values)=>parts.reduce((result,part,index)=>result+part+(values[index]??''),'');
+  new Function('exports','html','localizeForHass',output)(exports,html,localizeForHass);
+  for(const language of languages){
+    const card=new exports.Card();card._hass=profile(language);card.config={};card.component_loaded=false;
+    assert.ok(card.render().includes(localizeForHass(card._hass,'common.integration_unavailable')));
+  }
+});
+test('temperatures and percentages use native locale units in all supported languages',()=>{
+  for(const language of languages){
+    const hass=profile(language);
+    for(const [unit,native] of [['°C','celsius'],['%','percent']]){
+      const expected=new Intl.NumberFormat(language,{style:'unit',unit:native,unitDisplay:'short',maximumFractionDigits:2}).format(20.5);
+      assert.equal(formatScheduleValue(hass,20.5,unit),expected);
+    }
+  }
+  assert.match(formatScheduleValue(profile('fr'),20.5,'°C'),/^20,5\s*°C$/);
+});
+test('explicit HA number-format overrides and no-format preference are respected',()=>{
+  const hass=profile('fr');hass.locale.number_format='comma_decimal';
+  assert.match(formatScheduleValue(hass,1234.5,'°C'),/^1,234\.5\s*°C$/);
+  hass.locale.number_format='none';
+  assert.match(formatScheduleValue(hass,1234.5,'°C'),/^1234\.5\s*°C$/);
+  const english=profile('en');english.locale.number_format='decimal_comma';
+  assert.match(formatScheduleValue(english,20.5,'°C'),/^20,5\s*°C$/);
+});
+function labelClass(){
+  const source=readFileSync(resolve(root,'components/schedule-slot-editor.ts'),'utf8');
+  const start=source.indexOf('  computeSetpointLabel('),end=source.indexOf('  private passiveControlTitle',start);
+  const compiled=ts.transpileModule(`export class Labels {${source.slice(start,end)}}`,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2017}}).outputText;
+  const exports={};new Function('exports','formatScheduleValue','SetpointUnits',compiled)(exports,formatScheduleValue,{Heating:'°C',HotWater:'°C',Lighting:'%',OnOff:''});return exports.Labels;
+}
+test('range labels localize both values and preserve named presets and native states',()=>{
+  const Labels=labelClass();
+  for(const language of languages){
+    const editor=new Labels();editor.hass=profile(language);editor.scheduleTypeKey='Heating';editor.passiveTemperatureRange=true;editor.presetOption=()=>undefined;editor.localize=key=>localizeForHass(editor.hass,key);
+    assert.equal(editor.computeTemperatureRangeLabel({Setpoint:'14.5',UpperSetpoint:20.5}),`${formatScheduleValue(editor.hass,14.5,'°C')}–${formatScheduleValue(editor.hass,20.5,'°C')}`);
+    assert.equal(editor.computeSetpointLabel('Unknown'),`${language}: state.default.unknown`);
+    editor.scheduleTypeKey='OnOff';assert.equal(editor.computeSetpointLabel('On'),`${language}: component.switch.entity_component._.state.on`);
+    editor.scheduleTypeKey='HotWater';editor.presetOption=value=>value==='Unknown'?{name:'Unknown',temperature:49.5}:undefined;
+    assert.equal(editor.computeSetpointLabel('Unknown'),'Unknown');
+  }
+});
+test('slider displays localized text while keeping numeric input and stored values unchanged',()=>{
+  const source=readFileSync(resolve(root,'components/variable-slider.ts'),'utf8');
+  const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2017,experimentalDecorators:true}}).outputText;
+  const exports={},html=(parts,...values)=>({parts,values});
+  new Function('require','exports',output)(name=>({
+    './register-element':{customElement:()=>value=>value},'lit':{LitElement:class{},html,css:html},
+    'lit/decorators.js':{property:()=>()=>{}},'../styles':{commonStyle:[]},
+    '../data/format-number':{formatScheduleValue},'custom-card-helpers':nativeHelpers,
+  })[name],exports);
+  const slider=new exports.VariableSlider();slider.hass=profile('fr');slider.step=0.5;slider.unit='°C';slider.value=20.5;
+  assert.ok(slider.render().values.includes(formatScheduleValue(slider.hass,20.5,'°C')));
+  assert.ok(slider.getSlider().values.includes('20.5'));
+  assert.equal(slider._displayedValue,20.5);
+});

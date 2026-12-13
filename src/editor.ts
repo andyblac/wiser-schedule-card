@@ -4,7 +4,7 @@ import { HomeAssistant, fireEvent, LovelaceCardEditor } from 'custom-card-helper
 import { property, state } from 'lit/decorators.js';
 import { ScheduleColorKey, WiserScheduleCardConfig } from './types';
 import { fetchHubs } from './data/websockets';
-import { loadHaControls } from './components/ha-controls';
+import { loadHaControls, controlsLoadErrorMessage } from './components/ha-controls';
 import { localizeForHass } from './localize/localize';
 import { CARD_VERSION, DEFAULT_SCHEDULE_COLORS } from './const';
 import { isHex } from './helpers';
@@ -62,7 +62,7 @@ export class WiserScheduleCardEditor extends LitElement implements LovelaceCardE
       if (requestId !== this._requestId) return;
       this._hubs = hubs;
     } catch (error: unknown) {
-      if (requestId === this._requestId) this._error = (error as Error)?.message || 'Unable to load schedules.';
+      if (requestId === this._requestId) this._error = controlsLoadErrorMessage(this.hass, error);
     }
   }
 

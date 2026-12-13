@@ -8,7 +8,7 @@ import { customElement } from '../components/register-element';
 import '../components/card-header';
 import '../components/moments';
 import { plugIcon } from '../components/plug-icon';
-import { loadHaControls } from '../components/ha-controls';
+import { loadHaControls, controlsLoadErrorMessage } from '../components/ha-controls';
 import { SchedulerEditCard } from './schedule-edit';
 import { LitElement, html, css, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -204,7 +204,7 @@ export class RoomSchedules extends SubscribeMixin(LitElement) {
       this.loaded = true;
       this.selectTargetSchedule();
     } catch (error: unknown) {
-      if (request === this.requestId) this.error = (error as Error)?.message || this.localize('common.load_failed');
+      if (request === this.requestId) this.error = controlsLoadErrorMessage(this.hass, error);
     } finally {
       if (request === this.requestId) {
         this.loading = false;
@@ -232,7 +232,7 @@ export class RoomSchedules extends SubscribeMixin(LitElement) {
       await this.loadData();
       this.saved = !this.error;
     } catch (error: unknown) {
-      this.error = (error as Error)?.message || this.localize('common.load_failed');
+      this.error = controlsLoadErrorMessage(this.hass, error);
     } finally {
       this.saving = false;
       await notifyViewReady(this);

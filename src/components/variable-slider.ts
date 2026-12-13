@@ -2,6 +2,7 @@ import { customElement } from './register-element';
 import { LitElement, html, css, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { commonStyle } from '../styles';
+import { formatScheduleValue } from '../data/format-number';
 import { fireEvent, HomeAssistant } from 'custom-card-helpers';
 
 @customElement('wiser-variable-slider')
@@ -50,7 +51,7 @@ export class VariableSlider extends LitElement {
       <div class="checkbox-container">
         <div class="checkbox">${this.getCheckbox()}</div>
         <div class="slider">${this.getSlider()}</div>
-        <div class="value${this.disabled ? ' disabled' : ''}">${this._displayedValue}${this.unit}</div>
+        <div class="value${this.disabled ? ' disabled' : ''}">${formatScheduleValue(this.hass, this._displayedValue, this.unit)}</div>
         ${this.minLabel || this.maxLabel ? html`<div class="end-labels${this.disabled ? ' disabled' : ''}"><span>${this.minLabel}</span><span>${this.maxLabel}</span></div>` : ''}
       </div>
     `;

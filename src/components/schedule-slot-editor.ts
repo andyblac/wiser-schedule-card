@@ -38,6 +38,7 @@ import { stringToDate } from '../data/date-time/string_to_date';
 import './variable-slider';
 import './time-bar';
 import { localizeForHass } from '../localize/localize';
+import { formatScheduleValue } from '../data/format-number';
 
 @customElement('wiser-schedule-slot-editor')
 export class ScheduleSlotEditor extends LitElement {
@@ -1467,15 +1468,18 @@ export class ScheduleSlotEditor extends LitElement {
   }
 
   computeSetpointLabel(setPoint) {
-    if (setPoint == 'Unknown') return setPoint;
     const scheduleType = this.scheduleTypeKey;
+    // Preset names are user text, including names that happen to match HA states.
+    if (scheduleType === 'HotWater' && this.presetOption(setPoint)) return setPoint;
+    const state = String(setPoint).toLowerCase();
+    if (state === 'unknown') return this.localize('wiser.heating.unknown');
+    if (state === 'unavailable') return this.localize('wiser.moments.unavailable');
+    if (scheduleType === 'OnOff' && ['on', 'off'].includes(state))
+      return this.localize(`wiser.labels.${state}`);
     if (scheduleType === 'Heating' && setPoint == -20) {
       return this.localize('wiser.editor.frost_protection');
     }
-    if (scheduleType === 'HotWater' && this.presetOption(setPoint)) {
-      return setPoint;
-    }
-    return setPoint + (SetpointUnits[scheduleType] ?? '');
+    return formatScheduleValue(this.hass, setPoint, SetpointUnits[scheduleType] ?? '');
   }
 
   computeTemperatureRangeLabel(slot: ScheduleSlot): string {
@@ -1484,7 +1488,7 @@ export class ScheduleSlotEditor extends LitElement {
     const lower = this.computeSetpointLabel(slot.Setpoint);
     if (!this.passiveTemperatureRange || slot.UpperSetpoint === undefined) return lower;
     if (Number(slot.UpperSetpoint) === -20) return lower;
-    return `${lower}–${slot.UpperSetpoint}°C`;
+    return `${lower}–${formatScheduleValue(this.hass, slot.UpperSetpoint, '°C')}`;
   }
 
   private passiveControlTitle(slot?: ScheduleSlot): string {

@@ -7,7 +7,7 @@ import { HomeAssistant, LovelaceCardEditor, getLovelace } from 'custom-card-help
 
 import type { WiserScheduleCardConfig } from './types';
 import { CARD_VERSION, EViews } from './const';
-import { localize } from './localize/localize';
+import { localize, localizeForHass } from './localize/localize';
 
 import './views/room-schedules';
 import './views/schedules-home';
@@ -20,7 +20,7 @@ import './wiser-schedules-panel.js';
 
 /* eslint no-console: 0 */
 console.info(
-  `%c  WISER-SCHEDULE-CARD \n%c  ${localize('common.version')} ${CARD_VERSION}    `,
+  `%c  WISER-SCHEDULE-CARD \n%c  Version ${CARD_VERSION}    `,
   'color: orange; font-weight: bold; background: black',
   'color: white; font-weight: bold; background: dimgray',
 );
@@ -172,7 +172,7 @@ export class WiserScheduleCard extends LitElement {
     const cardStyle = `${this.config.hide_card_borders ? 'border-width: 0px;' : ''}${this.config.hide_card_background ? 'background: transparent; box-shadow: none; backdrop-filter: none;' : ''}`;
     if (!this.component_loaded)
       return html`<ha-card style=${cardStyle}
-        ><div class="status" role="status">${localize('common.integration_unavailable')}</div></ha-card
+        ><div class="status" role="status">${localizeForHass(this._hass, 'common.integration_unavailable')}</div></ha-card
       >`;
 
     if (this._view === EViews.Tariffs) {

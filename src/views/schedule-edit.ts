@@ -1,7 +1,7 @@
 import { toolbarColors } from '../components/toolbar-colors';
 import { customElement } from '../components/register-element';
 import '../components/card-header';
-import { loadHaControls } from '../components/ha-controls';
+import { loadHaControls, controlsLoadErrorMessage } from '../components/ha-controls';
 import { importScheduleFile, scheduleExportJson, scheduleExportName, ScheduleImportError, scheduleImportErrorMessage } from '../data/schedule-file';
 import { stringToTime } from '../data/date-time/time';
 import { notifyViewReady } from '../components/view-ready';
@@ -167,7 +167,14 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
 
   private async loadData() {
     this.error = undefined;
-    if (!this.embedded) await loadHaControls();
+    if (!this.embedded) {
+      try { await loadHaControls(); }
+      catch (error) {
+        this.error = {code: 'ha_controls_unavailable', message: controlsLoadErrorMessage(this.hass, error)};
+        await notifyViewReady(this);
+        return;
+      }
+    }
     if (this.schedule_type && this.schedule_id && !this.editMode) {
       await fetchSunTimes(this.hass!, this.config!.hub)
         .then((res) => {
