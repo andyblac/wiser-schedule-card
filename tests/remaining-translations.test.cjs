@@ -207,7 +207,7 @@ function heatingStatusClass(){
 const HeatingStatus=heatingStatusClass();
 const origins={FromSchedule:['from_schedule','following'],FromAwayMode:['from_away_mode','away'],FromComfortMode:['from_comfort_mode','comfort'],FromEcoIQ:['from_eco_iq','eco'],FromManualOverrideDuringAway:['from_manual_override_during_away','away'],FromBoostDuringAway:['from_boost_during_away','away']};
 function heatingStatus(language){
-  const component=new HeatingStatus();component.hass=profile(language);component.hass.states={'climate.room':{entity_id:'climate.room',state:'auto',attributes:{hvac_modes:['auto','heat','off'],preset_modes:['Cancel Overrides']}}};
+  const component=new HeatingStatus();component.hass=profile(language);component.hass.states={'climate.room':{entity_id:'climate.room',state:'auto',attributes:{hvac_modes:['auto','heat','off'],preset_modes:['cancel_overrides']}}};
   component.entityId='climate.room';component.assigned=true;component.editable=true;return component;
 }
 test('heating status accepts normalized and legacy origins in every language',()=>{
@@ -240,5 +240,20 @@ test('heating mode and resume failures translate native HA metadata and retain E
     assert.equal(logs.length,count+1);
     assert.equal(logs.at(-1).at(-1),original);
     assert.equal(logs.at(-1)[1],`climate.${action}`);
+  }
+});
+
+test('schedule resume sends the advertised current or legacy cancel action in all languages',async()=>{
+  for(const language of languages)for(const modes of [['cancel_overrides'],['Cancel Overrides'],['Cancel Overrides','cancel_overrides'],[]]){
+    const component=heatingStatus(language);
+    const attributes=component.hass.states['climate.room'].attributes;
+    attributes.preset_modes=modes;attributes.is_override=true;
+    const expected=modes.includes('cancel_overrides')?'cancel_overrides':modes.includes('Cancel Overrides')?'Cancel Overrides':undefined;
+    assert.equal(component.canResume,Boolean(expected));
+    const calls=[];component.hass.callService=async(...args)=>calls.push(args);
+    await component.change('auto');
+    assert.equal(calls.length,expected?1:0);
+    if(expected){assert.equal(calls[0][0],'climate');assert.equal(calls[0][1],'set_preset_mode');assert.equal(calls[0][2].preset_mode,expected);}
+    assert.equal(component.busy,false);
   }
 });

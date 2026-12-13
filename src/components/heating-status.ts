@@ -24,13 +24,20 @@ export class HeatingStatus extends LitElement {
   private get available() {
     return this.entity && !['unknown', 'unavailable'].includes(this.entity.state);
   }
+  private get cancelOverridesPreset(): string | undefined {
+    const modes = this.entity?.attributes.preset_modes;
+    if (!Array.isArray(modes)) return;
+    // Prefer the current integration key, but send the exact advertised legacy value.
+    return modes.includes('cancel_overrides') ? 'cancel_overrides'
+      : modes.includes('Cancel Overrides') ? 'Cancel Overrides' : undefined;
+  }
   private get canResume() {
     const a = this.entity?.attributes;
     return (
       this.assigned &&
       this.entity?.state === 'auto' &&
       (a?.is_boosted || a?.is_override) &&
-      a?.preset_modes?.includes('Cancel Overrides')
+      Boolean(this.cancelOverridesPreset)
     );
   }
   private async change(mode: string) {
@@ -42,6 +49,7 @@ export class HeatingStatus extends LitElement {
     )
       return;
     const entityId = this.entityId;
+    const cancelPreset = this.cancelOverridesPreset;
     this.busy = true;
     this.error = '';
     let service = 'climate.set_hvac_mode';
@@ -50,13 +58,13 @@ export class HeatingStatus extends LitElement {
         await this.hass.callService('climate', 'set_hvac_mode', { entity_id: entityId, hvac_mode: mode });
       if (
         mode === 'auto' &&
-        this.entity?.attributes.preset_modes?.includes('Cancel Overrides') &&
-        (this.entity.attributes.is_override || this.entity.attributes.is_boosted)
+        cancelPreset &&
+        (this.entity?.attributes.is_override || this.entity?.attributes.is_boosted)
       ) {
         service = 'climate.set_preset_mode';
         await this.hass.callService('climate', 'set_preset_mode', {
           entity_id: entityId,
-          preset_mode: 'Cancel Overrides',
+          preset_mode: cancelPreset,
         });
       }
     } catch (error) {

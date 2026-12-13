@@ -1366,7 +1366,7 @@ const readStoredZip = (buffer) => {
           is_heating: false,
           is_override: false,
           is_boosted: false,
-          preset_modes: ['Cancel Overrides'],
+          preset_modes: ['cancel_overrides'],
         },
       };
       hass.states['climate.other_hub'] = { ...hass.states['climate.renamed'], entity_id: 'climate.other_hub' };
@@ -1450,6 +1450,7 @@ const readStoredZip = (buffer) => {
     await button('Resume schedule').click();
     await page.getByText('Schedule status: Following schedule', { exact: true }).waitFor();
     assert.equal(await page.evaluate(() => serviceCalls.at(-1).service), 'set_preset_mode');
+    assert.equal(await page.evaluate(() => serviceCalls.at(-1).data.preset_mode), 'cancel_overrides');
     await page.evaluate(() => {
       window.failHeating = true;
     });
