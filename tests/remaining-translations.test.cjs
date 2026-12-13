@@ -257,3 +257,39 @@ test('schedule resume sends the advertised current or legacy cancel action in al
     assert.equal(component.busy,false);
   }
 });
+
+test('State and Retry labels use HA 2026.7 native keys in every language',()=>{
+  for(const language of languages){
+    for(const [key,nativeKey] of Object.entries({
+      'wiser.labels.state':'ui.components.state-content-picker.state',
+      'wiser.panel.retry':'ui.panel.app.retry',
+    })){
+      const hass={locale:{language},localize:requested=>{
+        assert.equal(requested,nativeKey);return `${language}: native label`;
+      }};
+      assert.equal(localizeForHass(hass,key),`${language}: native label`);
+    }
+  }
+});
+
+test('error-dialog OK uses the native HA common label in every language',()=>{
+  const source=readFileSync(resolve(root,'components/dialog-error.ts'),'utf8');
+  const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2017,experimentalDecorators:true}}).outputText;
+  const html=(parts,...values)=>({parts,values});
+  const dependencies={
+    './register-element':{customElement:()=>value=>value},
+    'lit':{LitElement:class{},html,css:html,nothing:undefined},
+    'lit/decorators.js':{property:()=>()=>{},state:()=>()=>{}},
+  };
+  const exports={};
+  new Function('require','exports','customElements',output)(name=>dependencies[name],exports,{get:()=>undefined});
+  for(const language of languages){
+    const dialog=new exports.DialogError();dialog._params={title:'Custom title',error:'Custom error'};
+    dialog.hass={locale:{language},localize:key=>{
+      assert.equal(key,'ui.common.ok');return `${language}: native OK`;
+    }};
+    const rendered=dialog.render();
+    assert.ok(rendered.values.includes(`${language}: native OK`));
+    assert.equal(dialog._params.error,'Custom error');
+  }
+});

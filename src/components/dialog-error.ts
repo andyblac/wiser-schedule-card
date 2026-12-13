@@ -36,7 +36,7 @@ export class DialogError extends LitElement {
           class="actions"
           slot=${'headerTitle' in (customElements.get('ha-dialog')?.prototype || {}) ? 'footer' : nothing}
         >
-          <ha-button @click=${this.closeDialog}>${this.hass.localize('ui.dialogs.generic.ok')}</ha-button>
+          <ha-button @click=${this.closeDialog}>${this.hass.localize('ui.common.ok')}</ha-button>
         </div>
       </ha-dialog>
     `;
