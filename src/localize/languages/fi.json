@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Viisaimpia aikatauluja",
-      "menu": "Vaihda sivupalkki",
       "hubs": "Viisaimpia keskityksiä",
       "settings": "Paneelin asetukset",
       "settings_for_hub": "{hub} - Paneeliasetukset",

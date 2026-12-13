@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Wiser Schedules",
-      "menu": "Toggle sidebar",
       "hubs": "Wiser hubs",
       "settings": "Panel settings",
       "settings_for_hub": "{hub} - Panel settings",

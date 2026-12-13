@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Klokere tidsplaner",
-      "menu": "Bytt sidefelt",
       "hubs": "Klokere nav",
       "settings": "Panelinnstillinger",
       "settings_for_hub": "{hub} - Panelinnstillinger",

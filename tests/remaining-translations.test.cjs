@@ -297,6 +297,7 @@ test('error-dialog OK uses the native HA common label in every language',()=>{
 test('All, Manual and on/off colour labels use native HA resources without catalogue duplicates in every language',()=>{
   const keys={
     'wiser.days.all':'ui.components.selectors.automation_behavior.trigger.options.all.label',
+    'wiser.panel.menu':'ui.sidebar.sidebar_toggle',
     'wiser.heating.manual':'ui.panel.lovelace.editor.card.generic.manual',
     'wiser.editor.on_color':'component.switch.entity_component._.state.on',
     'wiser.editor.off_color':'component.switch.entity_component._.state.off',
@@ -322,7 +323,7 @@ test('cold-start native resources load once per connection and language and rema
       'component.switch.entity_component._.state.on':`${language}: native on`,
       'component.wiser.entity.select.passive_mode_strategy.state.modulating':`${language}: native strategy`,
     };
-    const hass={connection:{},locale:{language},localize:()=>'',
+    const hass={connection:{},locale:{language},localize:key=>key==='ui.sidebar.sidebar_toggle'?`${language}: native sidebar`:'',
       loadFragmentTranslation:async fragment=>{
         calls.push(['fragment',fragment]);
         return key=>key.startsWith(`ui.panel.${fragment}.`)||key.startsWith('ui.components.')?values[key]:undefined;
@@ -332,9 +333,11 @@ test('cold-start native resources load once per connection and language and rema
       },
     };
     assert.equal(localizeForHass(hass,'wiser.days.all'),'');
+    assert.equal(localizeForHass(hass,'wiser.panel.menu'),`${language}: native sidebar`);
     const first=ensureTranslations(hass);
     assert.equal(ensureTranslations({...hass}),first);
     await first;
+    assert.equal(localizeForHass({...hass},'wiser.panel.menu'),`${language}: native sidebar`);
     assert.equal(localizeForHass({...hass},'wiser.days.all'),`${language}: native all`);
     assert.equal(localizeForHass({...hass},'wiser.home.title'),`${language}: native home`);
     assert.equal(localizeForHass({...hass},'wiser.editor.on_color'),`${language}: native on`);

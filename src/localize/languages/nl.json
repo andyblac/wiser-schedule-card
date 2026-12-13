@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Wijzer schema's",
-      "menu": "Zijbalk schakelen",
       "hubs": "Wijzer hubs",
       "settings": "Paneelinstellingen",
       "settings_for_hub": "{hub} - Paneelinstellingen",

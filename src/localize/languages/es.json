@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Horarios más sabios",
-      "menu": "Alternar barra lateral",
       "hubs": "Centros más sabios",
       "settings": "Configuración del panel",
       "settings_for_hub": "{hub} - Configuración del panel",

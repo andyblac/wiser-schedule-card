@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Klokare scheman",
-      "menu": "Växla sidofältet",
       "hubs": "Klokare nav",
       "settings": "Panelinställningar",
       "settings_for_hub": "{hub} - Panelinställningar",

@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Programmes Wiser",
-      "menu": "Afficher ou masquer la barre latérale",
       "hubs": "Hubs Wiser",
       "settings": "Paramètres du panneau",
       "settings_for_hub": "{hub} - Paramètres du panneau",

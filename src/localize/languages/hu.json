@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Wiser időprogramok",
-      "menu": "Oldalsáv ki-/bekapcsolása",
       "hubs": "Wiser központok",
       "settings": "Panel beállításai",
       "settings_for_hub": "{hub} – Panel beállításai",

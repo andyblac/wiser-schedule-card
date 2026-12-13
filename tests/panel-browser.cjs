@@ -185,7 +185,7 @@ const assert = require('node:assert/strict');
         'ui.panel.profile.user_preferences_header':'FROID APPEARANCE',
         'component.switch.entity_component._.state.on':'FROID ON',
       };
-      hass.localize = key => Object.hasOwn(labels,key) ? '' : original(key);
+      hass.localize = key => key === 'ui.sidebar.sidebar_toggle' ? 'FROID SIDEBAR' : Object.hasOwn(labels,key) ? '' : original(key);
       const calls = [];
       hass.loadFragmentTranslation = async fragment => {
         calls.push(['fragment',fragment]);
@@ -205,7 +205,7 @@ const assert = require('node:assert/strict');
       panel.hass = hass;
       panel.panel = {config:{panel_id:'cold-panel',hubs:['hub-one'],card_configs:{}}};
       document.querySelector('#mount').replaceChildren(card,editor,panel);
-      window.coldTranslations = {calls,card,editor,panel};
+      window.coldTranslations = {calls,card,editor,panel,initialSidebar:panel.shadowRoot.getElementById('menu').getAttribute('aria-label')};
     });
     await cold.waitForFunction(() => {
       const editor = window.coldTranslations.editor;
@@ -216,6 +216,8 @@ const assert = require('node:assert/strict');
     assert.equal(await cold.locator('[role="toolbar"][aria-label="FROID HOME"]').count(),2);
     const loads = await cold.evaluate(() => window.coldTranslations.calls);
     assert.equal(loads.length,5,'Card, panel and editor share one native resource request per category.');
+    assert.equal(await cold.evaluate(() => window.coldTranslations.initialSidebar),'FROID SIDEBAR');
+    assert.equal(await cold.locator('wiser-schedules-panel').evaluate(panel => panel.shadowRoot.getElementById('menu').getAttribute('aria-label')),'FROID SIDEBAR');
     assert.deepEqual(errors,[]);
     await cold.close();
     console.log('PASS cold-start card, panel and editor load native translations and redraw without opening Settings or another dashboard');

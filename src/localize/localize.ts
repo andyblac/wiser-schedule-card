@@ -28,6 +28,7 @@ const languages: Record<string, unknown> = {
   sv,
 };
 const nativeKeys: Record<string, string> = {
+  'wiser.panel.menu': 'ui.sidebar.sidebar_toggle',
   'common.working': 'ui.common.loading',
   'wiser.days.all': 'ui.components.selectors.automation_behavior.trigger.options.all.label',
   'wiser.heating.manual': 'ui.panel.lovelace.editor.card.generic.manual',

@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Wiser-Zeitpläne",
-      "menu": "Seitenleiste ein- oder ausblenden",
       "hubs": "Wiser Hubs",
       "settings": "Panel-Einstellungen",
       "settings_for_hub": "{hub} - Panel-Einstellungen",

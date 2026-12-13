@@ -147,7 +147,6 @@
     },
     "panel": {
       "title": "Klogere skemaer",
-      "menu": "Skift sidebjælke",
       "hubs": "Klogere nav",
       "settings": "Panelindstillinger",
       "settings_for_hub": "{hub} - Panelindstillinger",
