@@ -357,10 +357,40 @@ const assert = require('node:assert/strict');
       const card = document.querySelector('wiser-schedule-card');
       const hass = makeHass();
       hass.locale.language = 'fr-FR';
+      hass.locale.number_format = 'language';
       card.hass = hass;
     });
     await view.getByText('Prix actuel', { exact: true }).waitFor();
     assert.match(await view.locator('.summary strong').first().innerText(), /0,21/);
+    // Number and clock preferences are independent of the interface language.
+    for (const [preference, sample] of [['comma_decimal', '0.21'], ['decimal_comma', '0,21'], ['none', '0.21']]) {
+      await page.evaluate(preference => {
+        const card = document.querySelector('wiser-schedule-card');
+        card.hass = {...card._hass, locale:{...card._hass.locale, number_format:preference}};
+      }, preference);
+      await view.locator('.summary strong').first().filter({hasText:sample}).waitFor();
+      const expected = await view.locator('wiser-tariff-chart').evaluate((chart, preference) => {
+        const locale = preference === 'comma_decimal' ? 'en-US' : 'de';
+        const values = chart.geometry.chart.ticks;
+        return values.map(value => preference === 'none' ? String(Math.round(value * 1e6) / 1e6)
+          : new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:6}).format(value));
+      }, preference);
+      assert.deepEqual(await view.locator('wiser-tariff-chart .y-axis span').allTextContents(), expected);
+    }
+    for (const preference of ['system','language','12','24']) {
+      await page.evaluate(preference => {
+        const card = document.querySelector('wiser-schedule-card');
+        card.hass = {...card._hass,locale:{...card._hass.locale,time_format:preference}};
+      },preference);
+      const chart = view.locator('wiser-tariff-chart');
+      await chart.evaluate(el=>el.updateComplete);
+      const expected = await chart.evaluate((el,preference) => {
+        const language=el.hass.locale.language;
+        const twelve=preference==='12' || (preference!=='24' && new Intl.DateTimeFormat(preference==='system'?undefined:language,{hour:'numeric'}).resolvedOptions().hour12===true);
+        return new Intl.DateTimeFormat(language,{hour:'2-digit',minute:'2-digit',hourCycle:twelve?'h12':'h23',timeZone:el.timeZone}).format(el.day.start);
+      },preference);
+      assert.equal(await chart.locator('.time-axis .first').first().innerText(),expected);
+    }
     await page.evaluate(() => {
       document.querySelector('wiser-schedule-card').hass = makeHass();
     });

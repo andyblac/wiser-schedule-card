@@ -149,3 +149,45 @@ test('overview settings use native labels, localized numbers and units while pre
   const hass=profile('fr');hass.locale.number_format='comma_decimal';
   assert.equal(formatScheduleSetting(hass,{Type:'Heating'},'heating',20.5),formatScheduleValue(hass,20.5,'°C'));
 });
+
+const {scheduleTypeLabel}=load(resolve(root,'data/format-schedule-display.ts'));
+const {formatNumberForHass,localeForHass}=load(resolve(root,'data/format-number.ts'));
+test('schedule type labels reuse native HA text and existing hot-water wording in all languages',()=>{
+  const native={Heating:'component.climate.entity_component._.state_attributes.hvac_action.state.heating',Lighting:'panel.light',Shutters:'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',OnOff:'ui.card.water_heater.on_off'};
+  for(const language of languages){
+    const hass=profile(language);
+    for(const [type,key] of Object.entries(native))assert.equal(scheduleTypeLabel(hass,type),`${language}: ${key}`);
+    assert.equal(scheduleTypeLabel(hass,'OnOff','Lighting'),`${language}: panel.light`);
+    assert.equal(scheduleTypeLabel(hass,'HotWater'),localizeForHass(hass,'wiser.home.hotwater'));
+    assert.equal(scheduleTypeLabel(hass,'NewApiType'),'NewApiType');
+    const withoutNative={...hass,localize:()=>''};
+    for(const type of Object.keys(native))assert.equal(scheduleTypeLabel(withoutNative,type),localizeForHass(withoutNative,'wiser.home.'+type.toLowerCase()));
+  }
+});
+test('tariff prices and coverage respect every HA number preference in all languages',()=>{
+  for(const language of languages)for(const preference of ['language','system','comma_decimal','decimal_comma','space_comma','none']){
+    const hass=profile(language);hass.locale.number_format=preference;
+    const locale=localeForHass(hass);
+    for(const currency of [undefined,'EUR','GBP']){
+      const options={minimumFractionDigits:2,maximumFractionDigits:6,...(currency?{style:'currency',currency}:{})};
+      assert.equal(formatNumberForHass(hass,-1234.56789,options),nativeHelpers.formatNumber(-1234.56789,locale,options));
+    }
+    const options={style:'percent',maximumFractionDigits:1};
+    const expected=preference==='none'?'58.3%':nativeHelpers.formatNumber(0.583,locale,options);
+    assert.equal(formatNumberForHass(hass,0.583,options),expected);
+  }
+  const hass=profile('fr');hass.locale.number_format='comma_decimal';
+  assert.match(formatNumberForHass(hass,1234.5),/^1,234.5$/);
+  hass.locale.number_format='decimal_comma';assert.match(formatNumberForHass(hass,1234.5),/^1.234,5$/);
+});
+test('tariff clock selection distinguishes browser defaults from language and explicit choices',()=>{
+  for(const language of languages){
+    const hass=profile(language);
+    for(const preference of ['language','system','12','24']){
+      hass.locale.time_format=preference;
+      const actual=formatAmPm(localeForHass(hass));
+      const expected=preference==='12'?true:preference==='24'?false:new Intl.DateTimeFormat(preference==='system'?undefined:language,{hour:'numeric'}).resolvedOptions().hour12===true;
+      assert.equal(actual,expected);
+    }
+  }
+});

@@ -543,3 +543,7 @@ test('daily averages retain a constant carried price across ranges longer than a
   assert.equal(rows.length, 367);
   assert.ok(rows.every((row) => Math.abs(row.average - 0.2) < 1e-12 && row.coverage === 1 && !row.partial));
 });
+
+test('explicit 24-hour tariff formatting uses 00 at midnight even for en-US',()=>{
+  assert.equal(tariffTimeFormatter('en-US','UTC',false)(Date.parse('2026-12-13T00:05:00Z')),'00:05');
+});

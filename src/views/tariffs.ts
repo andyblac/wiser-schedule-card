@@ -1,3 +1,5 @@
+import { formatNumberForHass, localeForHass } from '../data/format-number';
+import { formatAmPm } from '../data/date-time/format_time';
 import '../components/home-navigation';
 import '../components/card-header';
 import '../components/tariff-chart';
@@ -39,8 +41,6 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
   @state() private history?: TariffHistory;
   @state() private historyLoading = false;
   @state() private historyError = '';
-  private priceLocale = '';
-  private priceFormats = new Map<string, Intl.NumberFormat>();
   private dayCache?: {
     source: TariffInterval[] | undefined;
     unit: string | null;
@@ -209,25 +209,13 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
     }
   }
   private price(value: number, unit: string | null | undefined = this.data?.unit) {
-    const locale = this.hass?.locale?.language || 'en';
     const currency =
       unit?.match(/^([A-Z]{3})\/kWh$/)?.[1] ||
       ({ '€/kWh': 'EUR', '£/kWh': 'GBP', '$/kWh': 'USD' } as Record<string, string>)[unit || ''];
-    if (this.priceLocale !== locale) {
-      this.priceFormats.clear();
-      this.priceLocale = locale;
-    }
-    const key = currency || '';
-    let formatter = this.priceFormats.get(key);
-    if (!formatter) {
-      formatter = new Intl.NumberFormat(locale, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 6,
-        ...(currency ? { style: 'currency', currency } : {}),
-      });
-      this.priceFormats.set(key, formatter);
-    }
-    return formatter.format(value);
+    return formatNumberForHass(this.hass, value, {
+      minimumFractionDigits: 2, maximumFractionDigits: 6,
+      ...(currency ? {style: 'currency', currency} : {}),
+    });
   }
   private daysForView(history: boolean) {
     const source = history ? this.history?.intervals : this.data?.[this.tab as 'current_day' | 'forecast'];
@@ -265,7 +253,7 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
     this.dayCache = { source, unit, zone, historical: history, start: this.historyStart, end: this.historyEnd, days };
     return days;
   }
-  private renderDailyAverages(day: TariffView, date: Intl.DateTimeFormat, coverage: Intl.NumberFormat) {
+  private renderDailyAverages(day: TariffView, date: Intl.DateTimeFormat, coverage: (value: number) => string) {
     const label = (key: string) => this.label(key);
     return html` <section class="daily-averages" aria-label=${label('daily_averages')}>
       <h4>${label('daily_averages')}</h4>
@@ -291,7 +279,7 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
                   ${row.statistics ? html`<span class="average-source">${label('hourly_averages')}</span>` : ''}
                 </td>
                 <td>
-                  ${coverage.format(row.coverage)}${row.partial ? html`<span class="average-source">${label('partial')}</span>` : ''}
+                  ${coverage(row.coverage)}${row.partial ? html`<span class="average-source">${label('partial')}</span>` : ''}
                 </td>
               </tr>`,
           )}
@@ -331,11 +319,11 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
   protected render() {
     const history = this.tab === 'history';
     const label = (key: string) => this.label(key);
-    const locale = this.hass?.locale?.language || 'en';
+    const locale = localeForHass(this.hass).language;
     const time = tariffTimeFormatter(
       locale,
       this.zone,
-      this.hass?.locale?.time_format === '24' ? false : this.hass?.locale?.time_format === '12' ? true : undefined,
+      formatAmPm(localeForHass(this.hass)),
       history,
     );
     const date = new Intl.DateTimeFormat(locale, {
@@ -350,7 +338,7 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
       month: 'long',
       day: 'numeric',
     });
-    const coverage = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+    const coverage = (value: number) => formatNumberForHass(this.hass, value, {style: 'percent', maximumFractionDigits: 1});
     const stamp = (value: number) => (history ? `${date.format(value)} ${time(value)}` : time(value));
     const days = this.daysForView(history);
     const loading = history ? this.historyLoading : this.loading;

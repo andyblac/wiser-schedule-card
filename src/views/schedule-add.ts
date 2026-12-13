@@ -1,3 +1,4 @@
+import { scheduleTypeLabel } from '../data/format-schedule-display';
 import { customElement } from '../components/register-element';
 import { notifyViewReady } from '../components/view-ready';
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
@@ -102,9 +103,9 @@ export class ScheduleAddCard extends LitElement {
         appearance=${this._schedule_info && this._schedule_info.Type == schedule_type ? 'filled' : 'plain'}
         @click=${this._valueChanged}
         .configValue=${'Type'}
-        .value=${schedule_type}
+        .value=${scheduleTypeLabel(this.hass, schedule_type)}
       >
-        ${schedule_type}
+        ${scheduleTypeLabel(this.hass, schedule_type)}
       </button>
     `;
   }

@@ -37,3 +37,23 @@ export function formatScheduleSetting(hass: HomeAssistant, schedule: Schedule, k
   const unit = ['heating', 'hotwater'].includes(kind) ? '°C' : ['lighting', 'shutters'].includes(kind) ? '%' : '';
   return formatScheduleValue(hass, setpoint, unit);
 }
+
+/** Translate presentation labels only; API type identifiers remain untouched. */
+export function scheduleTypeLabel(hass: HomeAssistant | undefined, type: string, subtype?: string): string {
+  const kind = (subtype || type).replace(/[ _-]/g, '').toLowerCase();
+  const native = ({
+    heating: 'component.climate.entity_component._.state_attributes.hvac_action.state.heating',
+    lighting: 'panel.light',
+    shutters: 'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
+    onoff: 'ui.card.water_heater.on_off',
+  } as Record<string, string>)[kind];
+  if (native) {
+    const translated = hass?.localize(native);
+    if (translated && translated !== native) return translated;
+  }
+  if (['heating', 'hotwater', 'lighting', 'shutters', 'onoff'].includes(kind)) {
+    return localizeForHass(hass, `wiser.home.${kind}`);
+  }
+  // Unknown API types have no known translation; preserve the original identifier.
+  return subtype || type;
+}

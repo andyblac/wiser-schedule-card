@@ -1,3 +1,5 @@
+import { formatNumberForHass, localeForHass } from '../data/format-number';
+import { formatAmPm } from '../data/date-time/format_time';
 import { LitElement, html, svg, css } from 'lit';
 import { property } from 'lit/decorators.js';
 import type { HomeAssistant } from 'custom-card-helpers';
@@ -16,10 +18,10 @@ export class TariffChart extends LitElement {
   private geometry?: { day: TariffDay; chart: ReturnType<typeof tariffChart> };
   protected render() {
     if (!this.day?.intervals.length) return html``;
-    const locale = this.hass?.locale?.language || 'en';
+    const locale = localeForHass(this.hass).language;
     const zone = this.timeZone;
     const hour12 =
-      this.hass?.locale?.time_format === '24' ? false : this.hass?.locale?.time_format === '12' ? true : undefined;
+      formatAmPm(localeForHass(this.hass));
     const time = tariffTimeFormatter(locale, zone, hour12);
     const detailTime = tariffTimeFormatter(
       locale,
@@ -37,12 +39,12 @@ export class TariffChart extends LitElement {
     });
     const multipleDates = this.range && tariffDateKey(this.day.start, zone) !== tariffDateKey(this.day.end, zone);
     const detail = (value: number) => (this.range ? `${dates.format(value)} ${detailTime(value)}` : detailTime(value));
-    const price = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format;
+    const price = (value: number) => formatNumberForHass(this.hass, value, {minimumFractionDigits: 2, maximumFractionDigits: 6});
     const label = (key: string) => localizeForHass(this.hass, 'wiser.tariffs.' + key);
     if (this.geometry?.day !== this.day) this.geometry = { day: this.day, chart: tariffChart(this.day) };
     const chart = this.geometry.chart;
     const step =
-      (new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12 }).resolvedOptions().hour12 ? 6 : 3) * 3600000;
+      (hour12 ? 6 : 3) * 3600000;
     const ticks = this.range
       ? Array.from({ length: 5 }, (_, i) => this.day.start + ((this.day.end - this.day.start) * i) / 4)
       : Array.from(

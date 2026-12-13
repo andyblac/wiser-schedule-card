@@ -3,7 +3,7 @@ import '../components/heating-status';
 import { fetchRoomControlEntities, findRoomControls, type RoomControlEntities } from '../data/room-climate';
 import '../components/home-navigation';
 import { nextScheduleChange } from '../data/schedule-overview';
-import { formatScheduleChangeTime, formatScheduleSetting } from '../data/format-schedule-display';
+import { formatScheduleChangeTime, formatScheduleSetting, scheduleTypeLabel } from '../data/format-schedule-display';
 import type { SunTimes } from '../types';
 import { customElement } from '../components/register-element';
 import '../components/card-header';
@@ -585,7 +585,7 @@ export class RoomSchedules extends SubscribeMixin(LitElement) {
           ? html`<div class="device-details" id=${'details-' + key} ?hidden=${!expanded}>
               <dl>
                 ${row('schedule_name', schedule.Name)}${row('schedule_id', schedule.Id)}
-                ${row('schedule_type', schedule.SubType || schedule.Type)}
+                ${row('schedule_type', scheduleTypeLabel(this.hass, schedule.Type, schedule.SubType))}
                 ${next ? html`${row('next_day', this.localize('wiser.days.' + next.day.toLowerCase()))}${row('next_change', formatScheduleChangeTime(this.hass!, next.date, next.time))}${row('next_setting', setting)}` : html`<p class="secondary">${this.localize('wiser.home.no_next_change')}</p>`}
               </dl>
               ${item.kind === 'heating' ? this.renderHeating(item, true) : ''}

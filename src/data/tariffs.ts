@@ -157,7 +157,8 @@ export function tariffTimeFormatter(
   hour12?: boolean,
   showSeconds = false,
 ): (value: number) => string {
-  const options: Intl.DateTimeFormatOptions = { timeZone, hour: '2-digit', minute: '2-digit', hour12 };
+  // Match HA's h12/h23 clock conventions, including midnight in 24-hour mode.
+  const options: Intl.DateTimeFormatOptions = { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: hour12 === undefined ? undefined : hour12 ? 'h12' : 'h23' };
   const clock = new Intl.DateTimeFormat(locale, options);
   const seconds = new Intl.DateTimeFormat(locale, { ...options, second: '2-digit' });
   const secondsWithOffset = new Intl.DateTimeFormat(locale, { ...options, second: '2-digit', timeZoneName: 'short' });
