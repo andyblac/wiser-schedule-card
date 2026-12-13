@@ -16,7 +16,7 @@
       "add_schedule": "Tilføj tidsplan",
       "export": "Eksport tidsplan",
       "export_all": "Eksporter alle tidsplaner",
-      "import": "Import tidsplan",
+      "import": "Importér tidsplan",
       "duplicate_new": "Dupliker til ny tidsplan",
       "add_period": "Tilføj periode",
       "delete_period": "Slet periode",
@@ -98,7 +98,6 @@
       "open": "Åbn kontroller"
     },
     "home": {
-      "title": "Hjem",
       "heating": "Opvarmning",
       "hotwater": "Varmt vand",
       "devices": "Belysning og enheder",
@@ -208,6 +207,19 @@
       "coverage": "Dækning",
       "partial": "Delvis",
       "unknown_unit": "Enhed ikke registreret"
+    },
+    "import": {
+      "invalid_file": "Denne Wiser-tidsplanfil understøttes ikke.",
+      "wrong_type": "Denne fil er til en anden tidsplantype.",
+      "heating_required": "Data for passiv tilstand kræver en varmetidsplan.",
+      "passive_unsupported": "Denne tidsplan understøtter ikke filens indstillinger for passiv tilstand.",
+      "week_required": "Filen skal indeholde alle syv ugedage.",
+      "invalid_periods": "Filen indeholder ugyldige tidsplandage eller perioder.",
+      "invalid_special_time": "Filen indeholder en ugyldig indstilling for solopgang eller solnedgang.",
+      "invalid_time": "Filen indeholder et ugyldigt eller gentaget periodetidspunkt.",
+      "invalid_setting": "Filen indeholder en ugyldig tidsplanindstilling.",
+      "invalid_passive_setting": "Filen indeholder en ugyldig indstilling for passiv tilstand.",
+      "empty_schedule": "Tidsplanen skal indeholde mindst én periode."
     }
   }
 }

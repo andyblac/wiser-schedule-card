@@ -98,7 +98,6 @@
       "open": "Vezérlők megnyitása"
     },
     "home": {
-      "title": "Otthon",
       "heating": "Fűtés",
       "hotwater": "Meleg víz",
       "devices": "Világítás és eszközök",
@@ -208,6 +207,19 @@
       "coverage": "Lefedettség",
       "partial": "Részleges",
       "unknown_unit": "A mértékegység nincs rögzítve"
+    },
+    "import": {
+      "invalid_file": "Ez a Wiser-ütemezési fájl nem támogatott.",
+      "wrong_type": "Ez a fájl más ütemezéstípushoz tartozik.",
+      "heating_required": "A passzív mód adataihoz fűtési ütemezés szükséges.",
+      "passive_unsupported": "Ez az ütemezés nem támogatja a fájl passzív módra vonatkozó beállításait.",
+      "week_required": "A fájlnak a hét mind a hét napját tartalmaznia kell.",
+      "invalid_periods": "A fájl érvénytelen ütemezési napokat vagy időszakokat tartalmaz.",
+      "invalid_special_time": "A fájl érvénytelen napkelte- vagy napnyugta-beállítást tartalmaz.",
+      "invalid_time": "A fájl érvénytelen vagy ismétlődő időszakkezdetet tartalmaz.",
+      "invalid_setting": "A fájl érvénytelen ütemezési beállítást tartalmaz.",
+      "invalid_passive_setting": "A fájl érvénytelen passzív mód beállítást tartalmaz.",
+      "empty_schedule": "Az ütemezésnek legalább egy időszakot tartalmaznia kell."
     }
   }
 }

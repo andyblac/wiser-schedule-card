@@ -427,7 +427,7 @@ export class ScheduleSlotEditor extends LitElement {
         <div class="button-holder">
           <ha-icon-button
             class="time-handle"
-            .label=${end ? 'Adjust end time' : 'Adjust start time'}
+            .label=${this.localize(end ? 'wiser.labels.end' : 'wiser.labels.start')}
             .path=${mdiUnfoldMoreVertical}
             @click=${(event: Event) => event.stopPropagation()}
           ></ha-icon-button>
@@ -695,6 +695,7 @@ export class ScheduleSlotEditor extends LitElement {
                     </button>`
               }
               <wiser-variable-slider
+                .hass=${this.hass}
                 min=${hotWater ? (this.schedule?.MinSetpoint ?? 35) : 5}
                 max=${hotWater ? (this.schedule?.MaxSetpoint ?? 55) : 30}
                 step="0.5"
@@ -734,6 +735,7 @@ export class ScheduleSlotEditor extends LitElement {
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${mdiRadiatorOff}></path></svg>
                       </button>
                       <wiser-variable-slider
+                        .hass=${this.hass}
                         min=${this.schedule?.MinUpperSetpoint ?? 5}
                         max=${this.schedule?.MaxUpperSetpoint ?? 30}
                         step="0.5"
@@ -794,6 +796,7 @@ export class ScheduleSlotEditor extends LitElement {
             </div>
             <div class="control-content level-control">
               <wiser-variable-slider
+                .hass=${this.hass}
                 min="0"
                 max="100"
                 step="1"

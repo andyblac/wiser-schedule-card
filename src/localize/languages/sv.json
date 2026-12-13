@@ -16,7 +16,7 @@
       "add_schedule": "Lägg till schema",
       "export": "Exportschema",
       "export_all": "Exportera alla scheman",
-      "import": "Importschema",
+      "import": "Importera schema",
       "duplicate_new": "Duplicera till nytt schema",
       "add_period": "Lägg till period",
       "delete_period": "Ta bort period",
@@ -98,7 +98,6 @@
       "open": "Öppna kontroller"
     },
     "home": {
-      "title": "Hem",
       "heating": "Uppvärmning",
       "hotwater": "Varmvatten",
       "devices": "Belysning och enheter",
@@ -208,6 +207,19 @@
       "coverage": "Täckning",
       "partial": "Delvis",
       "unknown_unit": "Enhet inte registrerad"
+    },
+    "import": {
+      "invalid_file": "Den här Wiser-schemafilen stöds inte.",
+      "wrong_type": "Den här filen gäller en annan schematyp.",
+      "heating_required": "Data för passivt läge kräver ett värmeschema.",
+      "passive_unsupported": "Det här schemat stöder inte filens inställningar för passivt läge.",
+      "week_required": "Filen måste innehålla alla sju veckodagar.",
+      "invalid_periods": "Filen innehåller ogiltiga schemadagar eller perioder.",
+      "invalid_special_time": "Filen innehåller en ogiltig inställning för soluppgång eller solnedgång.",
+      "invalid_time": "Filen innehåller en ogiltig eller duplicerad periodtid.",
+      "invalid_setting": "Filen innehåller en ogiltig schemainställning.",
+      "invalid_passive_setting": "Filen innehåller en ogiltig inställning för passivt läge.",
+      "empty_schedule": "Schemat måste innehålla minst en period."
     }
   }
 }

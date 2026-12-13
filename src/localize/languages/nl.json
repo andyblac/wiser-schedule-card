@@ -98,7 +98,6 @@
       "open": "Controles openen"
     },
     "home": {
-      "title": "Thuis",
       "heating": "Verwarming",
       "hotwater": "Heet water",
       "devices": "Verlichting & apparaten",
@@ -208,6 +207,19 @@
       "coverage": "Dekking",
       "partial": "Gedeeltelijk",
       "unknown_unit": "Eenheid niet vastgelegd"
+    },
+    "import": {
+      "invalid_file": "Dit Wiser-schemabestand wordt niet ondersteund.",
+      "wrong_type": "Dit bestand is voor een ander schematype.",
+      "heating_required": "Gegevens voor de passieve modus vereisen een verwarmingsschema.",
+      "passive_unsupported": "Dit schema ondersteunt de instellingen voor de passieve modus in het bestand niet.",
+      "week_required": "Het bestand moet alle zeven weekdagen bevatten.",
+      "invalid_periods": "Het bestand bevat ongeldige schemadagen of perioden.",
+      "invalid_special_time": "Het bestand bevat een ongeldige instelling voor zonsopgang of zonsondergang.",
+      "invalid_time": "Het bestand bevat een ongeldige of dubbele periodetijd.",
+      "invalid_setting": "Het bestand bevat een ongeldige schema-instelling.",
+      "invalid_passive_setting": "Het bestand bevat een ongeldige instelling voor de passieve modus.",
+      "empty_schedule": "Het schema moet minimaal één periode bevatten."
     }
   }
 }

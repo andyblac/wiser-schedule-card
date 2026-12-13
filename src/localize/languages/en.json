@@ -98,7 +98,6 @@
       "open": "Open controls"
     },
     "home": {
-      "title": "Home",
       "heating": "Heating",
       "hotwater": "Hot water",
       "devices": "Lighting & devices",
@@ -208,6 +207,19 @@
       "coverage": "Coverage",
       "partial": "Partial",
       "unknown_unit": "Unit not recorded"
+    },
+    "import": {
+      "invalid_file": "This is not a supported Wiser schedule file.",
+      "wrong_type": "This file is for a different schedule type.",
+      "heating_required": "Passive Mode data requires a heating schedule.",
+      "passive_unsupported": "This schedule does not support the file’s Passive Mode settings.",
+      "week_required": "The file must contain all seven days.",
+      "invalid_periods": "The file contains invalid schedule days or periods.",
+      "invalid_special_time": "The file contains an invalid sunrise or sunset setting.",
+      "invalid_time": "The file contains an invalid or duplicate period time.",
+      "invalid_setting": "The file contains an invalid schedule setting.",
+      "invalid_passive_setting": "The file contains an invalid Passive Mode setting.",
+      "empty_schedule": "The schedule must contain at least one period."
     }
   }
 }

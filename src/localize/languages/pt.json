@@ -16,7 +16,7 @@
       "add_schedule": "Adicionar agendamento",
       "export": "Cronograma de exportação",
       "export_all": "Exportar todas as programações",
-      "import": "Cronograma de importação",
+      "import": "Importar programa",
       "duplicate_new": "Duplicar para nova programação",
       "add_period": "Adicionar período",
       "delete_period": "Excluir período",
@@ -98,7 +98,6 @@
       "open": "Abrir controles"
     },
     "home": {
-      "title": "Página inicial",
       "heating": "Aquecimento",
       "hotwater": "Água quente",
       "devices": "Iluminação e dispositivos",
@@ -208,6 +207,19 @@
       "coverage": "Cobertura",
       "partial": "Parcial",
       "unknown_unit": "Unidade não registada"
+    },
+    "import": {
+      "invalid_file": "Este ficheiro de programa Wiser não é suportado.",
+      "wrong_type": "Este ficheiro corresponde a outro tipo de programa.",
+      "heating_required": "Os dados do modo passivo requerem um programa de aquecimento.",
+      "passive_unsupported": "Este programa não suporta as definições do modo passivo do ficheiro.",
+      "week_required": "O ficheiro deve conter os sete dias da semana.",
+      "invalid_periods": "O ficheiro contém dias ou períodos de programa inválidos.",
+      "invalid_special_time": "O ficheiro contém uma definição de nascer ou pôr do sol inválida.",
+      "invalid_time": "O ficheiro contém uma hora de período inválida ou duplicada.",
+      "invalid_setting": "O ficheiro contém uma definição de programa inválida.",
+      "invalid_passive_setting": "O ficheiro contém uma definição do modo passivo inválida.",
+      "empty_schedule": "O programa deve conter pelo menos um período."
     }
   }
 }

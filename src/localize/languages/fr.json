@@ -48,7 +48,7 @@
       "schedule_type": "Type de Programme",
       "schedule_id": "Numéro de Programme",
       "schedule_name": "Nom de Programme",
-      "schedule_assignment": "Attribuer de Programme",
+      "schedule_assignment": "Affectation aux pièces et appareils",
       "not_assigned": "(Non Attribué)",
       "rename_schedule": "Renommer le Programme",
       "copy_schedule": "Copier le Programme",
@@ -98,7 +98,6 @@
       "open": "Ouvrir les commandes"
     },
     "home": {
-      "title": "Maison",
       "heating": "Chauffage",
       "hotwater": "Eau chaude",
       "devices": "Éclairage et appareils",
@@ -208,6 +207,19 @@
       "coverage": "Couverture",
       "partial": "Partielle",
       "unknown_unit": "Unité non enregistrée"
+    },
+    "import": {
+      "invalid_file": "Ce fichier de programme Wiser n’est pas pris en charge.",
+      "wrong_type": "Ce fichier correspond à un autre type de programme.",
+      "heating_required": "Les données du mode passif nécessitent un programme de chauffage.",
+      "passive_unsupported": "Ce programme ne prend pas en charge les paramètres du mode passif du fichier.",
+      "week_required": "Le fichier doit contenir les sept jours de la semaine.",
+      "invalid_periods": "Le fichier contient des jours ou des périodes de programme non valides.",
+      "invalid_special_time": "Le fichier contient un réglage de lever ou de coucher du soleil non valide.",
+      "invalid_time": "Le fichier contient une heure de période non valide ou en double.",
+      "invalid_setting": "Le fichier contient un réglage de programme non valide.",
+      "invalid_passive_setting": "Le fichier contient un réglage du mode passif non valide.",
+      "empty_schedule": "Le programme doit contenir au moins une période."
     }
   }
 }

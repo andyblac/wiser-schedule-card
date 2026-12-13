@@ -162,7 +162,7 @@ export class ScheduleCopyCard extends LitElement {
       >
         ${
           this._copy_in_progress == schedule.Id
-            ? html`<span class="waiting"><progress aria-label="Working"></progress></span>`
+            ? html`<span class="waiting"><progress aria-label=${this.localize('common.working')}></progress></span>`
             : null
         }
         ${schedule.Name}

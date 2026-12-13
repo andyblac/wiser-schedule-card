@@ -2,10 +2,11 @@ import { customElement } from './register-element';
 import { LitElement, html, css, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { commonStyle } from '../styles';
-import { fireEvent } from 'custom-card-helpers';
+import { fireEvent, HomeAssistant } from 'custom-card-helpers';
 
 @customElement('wiser-variable-slider')
 export class VariableSlider extends LitElement {
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @property({ type: Number })
   min = 0;
 
@@ -72,7 +73,7 @@ export class VariableSlider extends LitElement {
   getCheckbox(): TemplateResult {
     if (!this.optional) return html``;
     return html`
-      <input type="checkbox" aria-label="Enable value" @change=${this._toggleChecked} .checked=${!this.disabled} />
+      <input type="checkbox" aria-label=${[this.hass?.localize('ui.common.enable'), this.label].filter(Boolean).join(': ')} @change=${this._toggleChecked} .checked=${!this.disabled} />
     `;
   }
 

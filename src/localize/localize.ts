@@ -28,6 +28,9 @@ const languages: Record<string, unknown> = {
   sv,
 };
 const nativeKeys: Record<string, string> = {
+  'common.working': 'ui.common.loading',
+  'common.error': 'state_badge.default.error',
+  'wiser.home.title': 'ui.panel.lovelace.strategy.home.home',
   'wiser.labels.state': 'ui.dialogs.more_info_control.state',
   'wiser.labels.sunrise': 'ui.panel.config.automation.editor.triggers.type.sun.sunrise',
   'wiser.labels.sunset': 'ui.panel.config.automation.editor.triggers.type.sun.sunset',

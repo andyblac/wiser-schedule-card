@@ -2,7 +2,7 @@ import { toolbarColors } from '../components/toolbar-colors';
 import { customElement } from '../components/register-element';
 import '../components/card-header';
 import { loadHaControls } from '../components/ha-controls';
-import { importScheduleFile, scheduleExportJson, scheduleExportName } from '../data/schedule-file';
+import { importScheduleFile, scheduleExportJson, scheduleExportName, ScheduleImportError, scheduleImportErrorMessage } from '../data/schedule-file';
 import { stringToTime } from '../data/date-time/time';
 import { notifyViewReady } from '../components/view-ready';
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
@@ -407,7 +407,7 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
       await this.loadData();
     } catch (error) {
       await this.loadData();
-      showErrorDialog(this, 'Schedule assignment', (error as Error).message || this.localize('common.load_failed'));
+      showErrorDialog(this, this.localize('wiser.headings.schedule_assignment'), (error as Error).message || this.localize('common.load_failed'));
     } finally {
       this.assigningDevices = false;
     }
@@ -427,7 +427,7 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
       >
         ${
           this._assigning_in_progress == entity.Id
-            ? html`<span class="waiting"><progress aria-label="Working"></progress></span>`
+            ? html`<span class="waiting"><progress aria-label=${this.localize('common.working')}></progress></span>`
             : null
         }
         ${entity.Name}
@@ -559,7 +559,7 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
       );
       await this.loadData();
     } catch (error) {
-      showErrorDialog(this, 'Schedule assignment', (error as Error).message || this.localize('common.load_failed'));
+      showErrorDialog(this, this.localize('wiser.headings.schedule_assignment'), (error as Error).message || this.localize('common.load_failed'));
     } finally {
       this._assigning_in_progress = 0;
     }
@@ -608,13 +608,13 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
   async importSchedule(file: File): Promise<void> {
     if (!this.schedule || this.editMode || !allow_edit(this.hass!, this.config)) return;
     try {
-      if (file.size > 1024 * 1024) throw new Error('Schedule file is too large.');
+      if (file.size > 1024 * 1024) throw new ScheduleImportError('Schedule file is too large.', 'ui.common.upload_file_too_large', {name: file.name});
       const draft = importScheduleFile(await file.text(), this.schedule);
       this._tempSchedule = this.convertLoadedSchedule(draft);
       this.resetHistory(this._tempSchedule);
       this.editMode = true;
     } catch (error: unknown) {
-      showErrorDialog(this, 'Import schedule', (error as Error).message);
+      showErrorDialog(this, this.localize('wiser.actions.import'), scheduleImportErrorMessage(this.hass, error));
     }
   }
 
@@ -799,7 +799,7 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
         this.resetHistory();
         await this.loadData();
       } else {
-        showErrorDialog(this, 'Error Saving Schedule', 'The schedule you are trying to save has no time slots.');
+        showErrorDialog(this, this.localize('common.error'), this.localize('wiser.import.empty_schedule'));
       }
     } catch (error: unknown) {
       this._saveError = this.operationError(error, 'wiser.helpers.save_schedule_failed');

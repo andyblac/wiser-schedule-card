@@ -98,7 +98,6 @@
       "open": "Steuerung öffnen"
     },
     "home": {
-      "title": "Startseite",
       "heating": "Heizung",
       "hotwater": "Warmwasser",
       "devices": "Beleuchtung und Geräte",
@@ -208,6 +207,19 @@
       "coverage": "Abdeckung",
       "partial": "Unvollständig",
       "unknown_unit": "Einheit nicht aufgezeichnet"
+    },
+    "import": {
+      "invalid_file": "Diese Wiser-Zeitplandatei wird nicht unterstützt.",
+      "wrong_type": "Diese Datei gehört zu einem anderen Zeitplantyp.",
+      "heating_required": "Daten für den passiven Modus erfordern einen Heizungszeitplan.",
+      "passive_unsupported": "Dieser Zeitplan unterstützt die Einstellungen der Datei für den passiven Modus nicht.",
+      "week_required": "Die Datei muss alle sieben Wochentage enthalten.",
+      "invalid_periods": "Die Datei enthält ungültige Zeitplantage oder Zeiträume.",
+      "invalid_special_time": "Die Datei enthält eine ungültige Einstellung für Sonnenaufgang oder Sonnenuntergang.",
+      "invalid_time": "Die Datei enthält eine ungültige oder doppelte Zeitraum-Uhrzeit.",
+      "invalid_setting": "Die Datei enthält eine ungültige Zeitplaneinstellung.",
+      "invalid_passive_setting": "Die Datei enthält eine ungültige Einstellung für den passiven Modus.",
+      "empty_schedule": "Der Zeitplan muss mindestens einen Zeitraum enthalten."
     }
   }
 }

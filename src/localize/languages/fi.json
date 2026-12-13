@@ -16,7 +16,7 @@
       "add_schedule": "Lisää aikataulu",
       "export": "Vientiaikataulu",
       "export_all": "Vie kaikki aikataulut",
-      "import": "Tuontiaikataulu",
+      "import": "Tuo aikataulu",
       "duplicate_new": "Kopioi uuteen aikatauluun",
       "add_period": "Lisää kausi",
       "delete_period": "Poista ajanjakso",
@@ -98,7 +98,6 @@
       "open": "Avaa säätimet"
     },
     "home": {
-      "title": "Kotiin",
       "heating": "Lämmitys",
       "hotwater": "Kuuma vesi",
       "devices": "Valaistus ja laitteet",
@@ -208,6 +207,19 @@
       "coverage": "Kattavuus",
       "partial": "Osittainen",
       "unknown_unit": "Yksikköä ei tallennettu"
+    },
+    "import": {
+      "invalid_file": "Tätä Wiser-aikataulutiedostoa ei tueta.",
+      "wrong_type": "Tämä tiedosto on tarkoitettu toiselle aikataulutyypille.",
+      "heating_required": "Passiivisen tilan tiedot edellyttävät lämmitysaikataulua.",
+      "passive_unsupported": "Tämä aikataulu ei tue tiedoston passiivisen tilan asetuksia.",
+      "week_required": "Tiedoston on sisällettävä kaikki seitsemän viikonpäivää.",
+      "invalid_periods": "Tiedosto sisältää virheellisiä aikataulupäiviä tai jaksoja.",
+      "invalid_special_time": "Tiedosto sisältää virheellisen auringonnousu- tai auringonlaskuasetuksen.",
+      "invalid_time": "Tiedosto sisältää virheellisen tai toistuvan jakson kellonajan.",
+      "invalid_setting": "Tiedosto sisältää virheellisen aikatauluasetuksen.",
+      "invalid_passive_setting": "Tiedosto sisältää virheellisen passiivisen tilan asetuksen.",
+      "empty_schedule": "Aikataulun on sisällettävä vähintään yksi jakso."
     }
   }
 }
