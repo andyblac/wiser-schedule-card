@@ -250,3 +250,24 @@ test('Cancel leaves the card unchanged', async () => {
   await panel._openEditor();
   assert.equal(panel._editors[0].config.name, undefined);
 });
+
+test('unexpected panel failures use translated fallback text and keep version mismatch distinct',async()=>{
+  const panel=setup();
+  panel.panel={config:{panel_id:'test',hubs:['one']}};
+  const prototype=Object.getPrototypeOf(panel._cards[0]);
+  const original=prototype.setConfig;
+  try{
+    prototype.setConfig=()=>{throw new Error('English internal chunk failure');};
+    for(const language of ['da','de','en-GB','en','es','fi','fr','hu','nb','nl','pt','sv']){
+      panel._t=key=>`${language}: ${key}`;
+      await panel._loadCards();
+      assert.equal(panel.shadowRoot.querySelector('main').children[0].textContent,`${language}: wiser.panel.load_error`);
+    }
+    prototype.setConfig=original;
+    const api=prototype.constructor.panelApiVersion;
+    prototype.constructor.panelApiVersion=0;
+    await panel._loadCards();
+    assert.equal(panel.shadowRoot.querySelector('main').children[0].textContent,'sv: wiser.panel.version_error');
+    prototype.constructor.panelApiVersion=api;
+  }finally{prototype.setConfig=original;}
+});

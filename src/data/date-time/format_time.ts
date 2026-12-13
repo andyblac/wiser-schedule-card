@@ -1,14 +1,11 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { FrontendLocaleData, TimeFormat } from 'custom-card-helpers';
-import { format } from 'fecha';
 
 export const formatAmPm = (locale: FrontendLocaleData): boolean => {
-  if (locale.time_format === TimeFormat.language || locale.time_format === TimeFormat.system) {
-    const testLanguage = locale.time_format === TimeFormat.language ? locale.language : undefined;
-    const test = new Date().toLocaleString(testLanguage);
-    return test.includes('AM') || test.includes('PM');
-  }
-  return locale.time_format === TimeFormat.am_pm;
+  if (locale.time_format === TimeFormat.am_pm) return true;
+  if (locale.time_format === TimeFormat.twenty_four) return false;
+  // Resolve the browser/language convention without inspecting English AM/PM text.
+  const language = locale.time_format === TimeFormat.system ? undefined : locale.language;
+  return new Intl.DateTimeFormat(language, {hour: 'numeric'}).resolvedOptions().hour12 === true;
 };
 
 export function formatTime(
@@ -16,30 +13,10 @@ export function formatTime(
   locale: FrontendLocaleData,
   formatOption?: TimeFormat.am_pm | TimeFormat.twenty_four,
 ): string {
-  const supportLocaleString = () => {
-    try {
-      new Date().toLocaleTimeString('i');
-    } catch (e) {
-      return (e as any).name === 'RangeError';
-    }
-    return false;
-  };
-
-  if (formatOption === TimeFormat.am_pm || (!formatOption && locale.time_format === TimeFormat.am_pm)) {
-    return format(dateObj, 'h:mm A'); // '5:30 AM'
-  }
-  if (formatOption === TimeFormat.twenty_four || (!formatOption && locale.time_format === TimeFormat.twenty_four)) {
-    return format(dateObj, 'shortTime'); // '05:30'
-  }
-
-  if (supportLocaleString()) {
-    return dateObj.toLocaleTimeString(locale.language, {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: formatAmPm(locale),
-    });
-  }
-  return formatAmPm(locale)
-    ? formatTime(dateObj, locale, TimeFormat.am_pm)
-    : formatTime(dateObj, locale, TimeFormat.twenty_four);
+  // Schedule slots are wall-clock times, not instants to shift into the server timezone.
+  // Match HA's h12/h23 conventions while letting Intl supply localized day periods.
+  const amPm = formatOption ? formatOption === TimeFormat.am_pm : formatAmPm(locale);
+  return new Intl.DateTimeFormat(locale.language, {
+    hour: 'numeric', minute: '2-digit', hourCycle: amPm ? 'h12' : 'h23',
+  }).format(dateObj);
 }

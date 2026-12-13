@@ -100,3 +100,20 @@ test('slider displays localized text while keeping numeric input and stored valu
   assert.ok(slider.getSlider().values.includes('20.5'));
   assert.equal(slider._displayedValue,20.5);
 });
+
+const {formatTime,formatAmPm}=load(resolve(root,'data/date-time/format_time.ts'));
+test('schedule times use localized day periods and respect explicit HA time preferences in every language',()=>{
+  const date=new Date(2026,11,13,22,5);
+  for(const language of languages){
+    for(const [preference,cycle] of [['12','h12'],['24','h23']]){
+      const locale={language,time_format:preference};
+      assert.equal(formatTime(date,locale),new Intl.DateTimeFormat(language,{hour:'numeric',minute:'2-digit',hourCycle:cycle}).format(date));
+      assert.equal(formatAmPm(locale),preference==='12');
+    }
+    const expected=new Intl.DateTimeFormat(language,{hour:'numeric'}).resolvedOptions().hour12===true;
+    assert.equal(formatAmPm({language,time_format:'language'}),expected);
+    assert.equal(formatAmPm({language,time_format:'system'}),new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hour12===true);
+    assert.equal(formatTime(date,{language,time_format:'24'},'12'),new Intl.DateTimeFormat(language,{hour:'numeric',minute:'2-digit',hourCycle:'h12'}).format(date));
+  }
+  assert.equal(formatTime(new Date(2026,11,13,0,5),{language:'en-US',time_format:'24'}),'00:05');
+});

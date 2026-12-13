@@ -317,7 +317,8 @@ class WiserSchedulesPanel extends HTMLElement {
     try {
       const Card = customElements.get('wiser-schedule-card');
       if (Card?.panelApiVersion !== 1) {
-        throw new Error(this._t('wiser.panel.version_error'));
+        // Keep diagnostics English; select the localized UI message in the catch below.
+        throw Object.assign(new Error('Wiser Schedules requires its matching schedule card build'), {code: 'card_version_mismatch'});
       }
       if (generation !== this._generation) return;
       const cards = config.hubs.map((hub) => {
@@ -338,7 +339,8 @@ class WiserSchedulesPanel extends HTMLElement {
       this.shadowRoot.getElementById('settings').disabled = true;
       const message = document.createElement('p');
       message.setAttribute('role', 'alert');
-      message.textContent = error.message || this._t('wiser.panel.load_error');
+      message.textContent = this._t(error?.code === 'card_version_mismatch'
+        ? 'wiser.panel.version_error' : 'wiser.panel.load_error');
       const retry = document.createElement('ha-button');
       retry.textContent = this._t('wiser.panel.retry');
       retry.addEventListener('click', () => this._loadCards());
