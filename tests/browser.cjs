@@ -1362,7 +1362,7 @@ const readStoredZip = (buffer) => {
         attributes: {
           name: fixture.rooms[0].Name,
           hvac_modes: ['auto', 'heat', 'off'],
-          target_temperature_origin: 'FromSchedule',
+          target_temperature_origin: 'from_schedule',
           is_heating: false,
           is_override: false,
           is_boosted: false,

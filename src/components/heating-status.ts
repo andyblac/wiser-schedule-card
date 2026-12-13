@@ -1,3 +1,4 @@
+import { formatWiserError } from '../data/websockets';
 import { LitElement, html, css } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from 'custom-card-helpers';
@@ -43,6 +44,7 @@ export class HeatingStatus extends LitElement {
     const entityId = this.entityId;
     this.busy = true;
     this.error = '';
+    let service = 'climate.set_hvac_mode';
     try {
       if (this.entity!.state !== mode)
         await this.hass.callService('climate', 'set_hvac_mode', { entity_id: entityId, hvac_mode: mode });
@@ -50,13 +52,15 @@ export class HeatingStatus extends LitElement {
         mode === 'auto' &&
         this.entity?.attributes.preset_modes?.includes('Cancel Overrides') &&
         (this.entity.attributes.is_override || this.entity.attributes.is_boosted)
-      )
+      ) {
+        service = 'climate.set_preset_mode';
         await this.hass.callService('climate', 'set_preset_mode', {
           entity_id: entityId,
           preset_mode: 'Cancel Overrides',
         });
+      }
     } catch (error) {
-      this.error = (error as Error).message || this.text('failed');
+      this.error = await formatWiserError(this.hass, error, service, this.text('failed'));
     } finally {
       this.busy = false;
     }
@@ -66,7 +70,8 @@ export class HeatingStatus extends LitElement {
     if (!this.hass) return html``;
     const a = entity?.attributes;
     const strategy = this.passiveStrategyEntityId ? this.hass.states[this.passiveStrategyEntityId]?.state : undefined;
-    const origin = a?.target_temperature_origin;
+    // Accept legacy CamelCase origins and the integration's normalized enum values.
+    const origin = String(a?.target_temperature_origin || '').replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
     const status = !this.available
       ? 'unavailable'
       : !this.assigned
@@ -83,12 +88,12 @@ export class HeatingStatus extends LitElement {
                   ? 'override'
                   : (
                       {
-                        FromSchedule: 'following',
-                        FromAwayMode: 'away',
-                        FromComfortMode: 'comfort',
-                        FromEcoIQ: 'eco',
-                        FromManualOverrideDuringAway: 'away',
-                        FromBoostDuringAway: 'away',
+                        from_schedule: 'following',
+                        from_away_mode: 'away',
+                        from_comfort_mode: 'comfort',
+                        from_eco_iq: 'eco',
+                        from_manual_override_during_away: 'away',
+                        from_boost_during_away: 'away',
                       } as Record<string, string>
                     )[origin] || 'unknown';
     const modes = (entity?.attributes.hvac_modes || []).filter(

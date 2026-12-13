@@ -2,25 +2,28 @@ import { fireEvent, HomeAssistant } from 'custom-card-helpers';
 import { TemplateResult } from 'lit';
 import { Schedule, Entities, ScheduleListItem, SunTimes } from '../types';
 
+/** Translate HA exception metadata for display while keeping original diagnostics English. */
+export async function formatWiserError(hass: HomeAssistant, error: any, service: string, fallback = ''): Promise<string> {
+  console.error('Wiser request failed', service, error?.cause || error);
+  if (error?.translation_domain && error?.translation_key) {
+    try {
+      const loaded = await (hass as any).loadBackendTranslation?.('exceptions', [error.translation_domain]);
+      const key = `component.${error.translation_domain}.exceptions.${error.translation_key}.message`;
+      const value = (typeof loaded === 'function' ? loaded : hass.localize)?.(key, error.translation_placeholders || {});
+      if (value && value !== key) return value;
+    } catch (_error) { /* Retain raw API details if their translation cannot load. */ }
+  }
+  const key = 'ui.notification_toast.action_failed';
+  const native = hass.localize(key, {service});
+  return error?.message || (native && native !== key ? native : '') || fallback || String(error);
+}
+
 export async function callWiserWS<T>(hass: HomeAssistant, message: {type: string; [key: string]: unknown}): Promise<T> {
   try {
     return await hass.callWS<T>(message);
   } catch (error: any) {
     // Keep the original English diagnostic separate from the user-facing message.
-    console.error('Wiser WebSocket request failed', message.type, error);
-    let translated: string | undefined;
-    if (error?.translation_domain && error?.translation_key) {
-      try {
-        const loaded = await (hass as any).loadBackendTranslation?.('exceptions', [error.translation_domain]);
-        const key = `component.${error.translation_domain}.exceptions.${error.translation_key}.message`;
-        const value = (typeof loaded === 'function' ? loaded : hass.localize)?.(key, error.translation_placeholders || {});
-        if (value && value !== key) translated = value;
-      } catch (_error) { /* Retain raw API details if their translation cannot load. */ }
-    }
-    const key = 'ui.notification_toast.action_failed';
-    const native = hass.localize(key, {service: String(message.type)});
-    const fallback = native && native !== key ? native : '';
-    const localized = new Error(translated || error?.message || fallback || String(error));
+    const localized = new Error(await formatWiserError(hass, error, String(message.type)));
     Object.assign(localized, error, {message: localized.message, cause: error});
     throw localized;
   }

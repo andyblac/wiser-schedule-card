@@ -191,3 +191,54 @@ test('tariff clock selection distinguishes browser defaults from language and ex
     }
   }
 });
+
+function heatingStatusClass(){
+  const source=readFileSync(resolve(root,'components/heating-status.ts'),'utf8');
+  const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2017,experimentalDecorators:true}}).outputText;
+  const exports={};const html=(parts,...values)=>({parts,values});
+  const dependencies={
+    './register-element':{customElement:()=>value=>value},
+    'lit':{LitElement:class{},html,css:html},'lit/decorators.js':{property:()=>()=>{},state:()=>()=>{}},
+    '../localize/localize':{localizeForHass},'../data/websockets':load(resolve(root,'data/websockets.ts')),
+  };
+  new Function('require','exports',output)(name=>dependencies[name],exports);
+  return exports.HeatingStatus;
+}
+const HeatingStatus=heatingStatusClass();
+const origins={FromSchedule:['from_schedule','following'],FromAwayMode:['from_away_mode','away'],FromComfortMode:['from_comfort_mode','comfort'],FromEcoIQ:['from_eco_iq','eco'],FromManualOverrideDuringAway:['from_manual_override_during_away','away'],FromBoostDuringAway:['from_boost_during_away','away']};
+function heatingStatus(language){
+  const component=new HeatingStatus();component.hass=profile(language);component.hass.states={'climate.room':{entity_id:'climate.room',state:'auto',attributes:{hvac_modes:['auto','heat','off'],preset_modes:['Cancel Overrides']}}};
+  component.entityId='climate.room';component.assigned=true;component.editable=true;return component;
+}
+test('heating status accepts normalized and legacy origins in every language',()=>{
+  for(const language of languages){
+    const component=heatingStatus(language);
+    for(const [legacy,[normalized,status]] of Object.entries(origins))for(const origin of [legacy,normalized]){
+      component.hass.states['climate.room'].attributes.target_temperature_origin=origin;
+      const rendered=component.render();
+      assert.ok(rendered.values.includes(localizeForHass(component.hass,'wiser.heating.'+status)),`${language}: ${origin}`);
+      assert.equal(component.hass.states['climate.room'].attributes.target_temperature_origin,origin);
+    }
+    component.hass.states['climate.room'].attributes.target_temperature_origin='new_api_origin';
+    assert.ok(component.render().values.includes(`${language}: state.default.unknown`));
+  }
+});
+test('heating mode and resume failures translate native HA metadata and retain English diagnostics',async()=>{
+  for(const language of languages)for(const action of ['set_hvac_mode','set_preset_mode']){
+    const component=heatingStatus(language);
+    component.hass.states['climate.room'].attributes.is_override=action==='set_preset_mode';
+    const original={message:'English heating action diagnostic',translation_domain:'climate',translation_key:'invalid_mode',translation_placeholders:{mode:'heat'}};
+    component.hass.loadBackendTranslation=async(category,domains)=>{
+      assert.equal(category,'exceptions');assert.deepEqual(Array.from(domains),['climate']);
+      return (key,values)=>{assert.equal(key,'component.climate.exceptions.invalid_mode.message');assert.equal(values.mode,'heat');return `${language}: translated action failure`;};
+    };
+    component.hass.callService=async(domain,service)=>{assert.equal(domain,'climate');assert.equal(service,action);throw original;};
+    const count=logs.length;
+    await component.change(action==='set_hvac_mode'?'heat':'auto');
+    assert.equal(component.error,`${language}: translated action failure`);
+    assert.equal(component.busy,false);
+    assert.equal(logs.length,count+1);
+    assert.equal(logs.at(-1).at(-1),original);
+    assert.equal(logs.at(-1)[1],`climate.${action}`);
+  }
+});
