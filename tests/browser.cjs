@@ -1411,7 +1411,7 @@ const readStoredZip = (buffer) => {
       };
       document.querySelector('wiser-schedule-card').hass = { ...heatingHass };
     });
-    await page.getByText('Schedule status: Passive mode', { exact: true }).waitFor();
+    await page.getByText('Schedule status: HA Passive mode', { exact: true }).waitFor();
     await page.getByText('Passive strategy: Temperature limiter', { exact: true }).waitFor();
     await page.evaluate(() => {
       const entity = heatingHass.states['climate.renamed'];

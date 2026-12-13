@@ -82,6 +82,7 @@ const nativeKeys: Record<string, string> = {
   'wiser.heating.auto': 'ui.common.auto',
   'wiser.heating.unknown': 'state.default.unknown',
   'wiser.heating.mode': 'ui.card.climate.mode',
+  'wiser.heating.passive': 'component.wiser.entity.climate.heating.state_attributes.preset_mode.state.passive',
   'wiser.heating.strategy_modulating': 'component.wiser.entity.select.passive_mode_strategy.state.modulating',
   'wiser.heating.strategy_temperature_limiter':
     'component.wiser.entity.select.passive_mode_strategy.state.temperature_limiter',

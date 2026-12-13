@@ -296,6 +296,9 @@ test('error-dialog OK uses the native HA common label in every language',()=>{
 
 test('generic schedule labels use native HA resources without catalogue duplicates in every language',()=>{
   const keys={
+    'wiser.heating.passive':'component.wiser.entity.climate.heating.state_attributes.preset_mode.state.passive',
+    'wiser.heating.strategy_modulating':'component.wiser.entity.select.passive_mode_strategy.state.modulating',
+    'wiser.heating.strategy_temperature_limiter':'component.wiser.entity.select.passive_mode_strategy.state.temperature_limiter',
     'wiser.tariffs.price':'ui.panel.config.energy.grid.dialog.cost_number_label',
     'wiser.tariffs.source':'ui.panel.config.developer-tools.tabs.statistics.data_table.source',
     'wiser.home.shutters':'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
@@ -337,6 +340,8 @@ test('cold-start native resources load once per connection and language and rema
       'ui.components.selectors.automation_behavior.trigger.options.all.label':`${language}: native all`,
       'component.switch.entity_component._.state.on':`${language}: native on`,
       'component.wiser.entity.select.passive_mode_strategy.state.modulating':`${language}: native strategy`,
+      'component.wiser.entity.select.passive_mode_strategy.state.temperature_limiter':`${language}: native limiter`,
+      'component.wiser.entity.climate.heating.state_attributes.preset_mode.state.passive':`${language}: native passive`,
       'ui.components.selectors.selector.types.time':`${language}: ui.components.selectors.selector.types.time`,
       'ui.card.climate.preset':`${language}: ui.card.climate.preset`,
       'ui.dialogs.more_info_control.climate.temperature':`${language}: ui.dialogs.more_info_control.climate.temperature`,
@@ -358,6 +363,9 @@ test('cold-start native resources load once per connection and language and rema
     };
     assert.equal(localizeForHass(hass,'wiser.tariffs.price'),'');
     assert.equal(localizeForHass(hass,'wiser.tariffs.source'),'');
+    assert.equal(localizeForHass(hass,'wiser.heating.passive'),'');
+    assert.equal(localizeForHass(hass,'wiser.heating.strategy_modulating'),'');
+    assert.equal(localizeForHass(hass,'wiser.heating.strategy_temperature_limiter'),'');
     assert.equal(localizeForHass(hass,'wiser.days.all'),'');
     assert.equal(localizeForHass(hass,'wiser.panel.menu'),`${language}: native sidebar`);
     const first=ensureTranslations(hass);
@@ -370,6 +378,8 @@ test('cold-start native resources load once per connection and language and rema
     assert.equal(localizeForHass({...hass},'wiser.home.title'),`${language}: native home`);
     assert.equal(localizeForHass({...hass},'wiser.editor.on_color'),`${language}: native on`);
     assert.equal(localizeForHass({...hass},'wiser.heating.strategy_modulating'),`${language}: native strategy`);
+    assert.equal(localizeForHass({...hass},'wiser.heating.strategy_temperature_limiter'),`${language}: native limiter`);
+    assert.equal(localizeForHass({...hass},'wiser.heating.passive'),`${language}: native passive`);
     assert.equal(localizeForHass({...hass},'wiser.labels.time'),`${language}: ui.components.selectors.selector.types.time`);
     assert.equal(localizeForHass({...hass},'wiser.labels.preset'),`${language}: ui.card.climate.preset`);
     assert.equal(localizeForHass({...hass},'wiser.labels.custom_temperature'),`${language}: ui.dialogs.more_info_control.climate.temperature`);
