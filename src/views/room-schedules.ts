@@ -3,6 +3,7 @@ import '../components/heating-status';
 import { fetchRoomControlEntities, findRoomControls, type RoomControlEntities } from '../data/room-climate';
 import '../components/home-navigation';
 import { nextScheduleChange } from '../data/schedule-overview';
+import { formatScheduleChangeTime, formatScheduleSetting } from '../data/format-schedule-display';
 import type { SunTimes } from '../types';
 import { customElement } from '../components/register-element';
 import '../components/card-header';
@@ -539,15 +540,7 @@ export class RoomSchedules extends SubscribeMixin(LitElement) {
     const next = schedule
       ? nextScheduleChange(schedule, this.now, this.hass!.config.time_zone || 'UTC', this.sun)
       : undefined;
-    const setting = next
-      ? `${next.setpoint}${
-          ['heating', 'hotwater'].includes(item.kind) && Number.isFinite(Number(next.setpoint))
-            ? '°C'
-            : ['lighting', 'shutters'].includes(item.kind)
-              ? '%'
-              : ''
-        }`
-      : '';
+    const setting = next && schedule ? formatScheduleSetting(this.hass!, schedule, item.kind, next.setpoint) : '';
     const key = `${item.kind}-${item.Id}`;
     const expanded =
       this.expandedDevices[key] ?? (this.config.home_screen !== 'overview' || this.config.overview_details !== false);
@@ -593,7 +586,7 @@ export class RoomSchedules extends SubscribeMixin(LitElement) {
               <dl>
                 ${row('schedule_name', schedule.Name)}${row('schedule_id', schedule.Id)}
                 ${row('schedule_type', schedule.SubType || schedule.Type)}
-                ${next ? html`${row('next_day', this.localize('wiser.days.' + next.day.toLowerCase()))}${row('next_change', new Intl.DateTimeFormat(this.hass!.locale?.language || 'en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(next.date + 'T00:00:00Z')) + ' · ' + next.time)}${row('next_setting', setting)}` : html`<p class="secondary">${this.localize('wiser.home.no_next_change')}</p>`}
+                ${next ? html`${row('next_day', this.localize('wiser.days.' + next.day.toLowerCase()))}${row('next_change', formatScheduleChangeTime(this.hass!, next.date, next.time))}${row('next_setting', setting)}` : html`<p class="secondary">${this.localize('wiser.home.no_next_change')}</p>`}
               </dl>
               ${item.kind === 'heating' ? this.renderHeating(item, true) : ''}
             </div>`

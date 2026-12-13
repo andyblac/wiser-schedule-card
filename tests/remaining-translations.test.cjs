@@ -117,3 +117,35 @@ test('schedule times use localized day periods and respect explicit HA time pref
   }
   assert.equal(formatTime(new Date(2026,11,13,0,5),{language:'en-US',time_format:'24'}),'00:05');
 });
+
+const {formatScheduleChangeTime,formatScheduleSetting}=load(resolve(root,'data/format-schedule-display.ts'));
+test('overview next-change displays respect HA clock preferences without shifting the programmed day',()=>{
+  for(const language of languages){
+    const hass=profile(language);
+    for(const [preference,cycle] of [['12','h12'],['24','h23']]){
+      hass.locale.time_format=preference;
+      for(const [date,time] of [['2026-03-29','02:30'],['2026-10-25','01:30'],['2026-12-31','23:05']]){
+        const [hour,minute]=time.split(':').map(Number);
+        const expectedDate=new Intl.DateTimeFormat(language,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+        const expectedTime=new Intl.DateTimeFormat(language,{hour:'numeric',minute:'2-digit',hourCycle:cycle}).format(new Date(2000,0,1,hour,minute));
+        assert.equal(formatScheduleChangeTime(hass,date,time),`${expectedDate} · ${expectedTime}`);
+      }
+    }
+  }
+});
+test('overview settings use native labels, localized numbers and units while preserving user preset names',()=>{
+  for(const language of languages){
+    const hass=profile(language);
+    assert.equal(formatScheduleSetting(hass,{Type:'Heating'},'heating','20.5'),formatScheduleValue(hass,20.5,'°C'));
+    assert.equal(formatScheduleSetting(hass,{Type:'Lighting'},'lighting',50.5),formatScheduleValue(hass,50.5,'%'));
+    assert.equal(formatScheduleSetting(hass,{Type:'Shutters'},'shutters',75),formatScheduleValue(hass,75,'%'));
+    for(const state of ['On','Off'])assert.equal(formatScheduleSetting(hass,{Type:'OnOff',SubType:'HotWater'},'hotwater',state),`${language}: component.switch.entity_component._.state.${state.toLowerCase()}`);
+    assert.equal(formatScheduleSetting(hass,{Type:'Heating'},'heating','Unknown'),`${language}: state.default.unknown`);
+    assert.equal(formatScheduleSetting(hass,{Type:'Heating'},'heating','Unavailable'),`${language}: state.default.unavailable`);
+    assert.equal(formatScheduleSetting(hass,{Type:'Heating'},'heating',-20),localizeForHass(hass,'wiser.editor.frost_protection'));
+    assert.equal(formatScheduleSetting(hass,{Type:'HotWater',PresetOptions:[{name:'On',temperature:49}]},'hotwater','On'),'On');
+    assert.equal(formatScheduleSetting(hass,{Type:'HotWater'},'hotwater','My preset'),'My preset');
+  }
+  const hass=profile('fr');hass.locale.number_format='comma_decimal';
+  assert.equal(formatScheduleSetting(hass,{Type:'Heating'},'heating',20.5),formatScheduleValue(hass,20.5,'°C'));
+});
