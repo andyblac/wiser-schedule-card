@@ -60,6 +60,11 @@ const assert = require('node:assert/strict');
         const hass = original();
         hass.config.time_zone = 'Europe/London';
         hass.locale.time_format = '24';
+        const nativeLocalize = hass.localize;
+        hass.localize = (key, ...args) => ({
+          'ui.panel.config.energy.grid.dialog.cost_number_label':'HA Price',
+          'ui.panel.config.developer-tools.tabs.statistics.data_table.source':'HA Source',
+        })[key] || nativeLocalize(key, ...args);
         const call = hass.callWS;
         hass.callWS = async (request) => {
           if (request.type === 'wiser/tariffs') {
@@ -139,6 +144,7 @@ const assert = require('node:assert/strict');
     assert.equal(await view.locator('tr[aria-current="time"]').count(), 1);
     assert.equal(await button('Add Schedule').count(), 0);
     assert.equal(await button('Export all schedules').count(), 0);
+    assert.equal(await view.locator('.intervals th').filter({hasText:/^HA Price$/}).count(),1);
     assert.match(await view.locator('.intervals tbody tr').first().innerText(), /00:00/); // HA timezone, not browser's EST.
     assert.equal(await view.getByRole('tablist').count(), 1);
     assert.equal(await view.getByRole('tab').count(), 3);
@@ -221,6 +227,7 @@ const assert = require('node:assert/strict');
     assert.ok((await view.locator('wiser-tariff-chart .time-axis span').count()) >= 5);
     await tab('History').click();
     await view.locator('.intervals tbody tr').first().waitFor();
+    assert.ok(await view.locator('.intervals th').filter({hasText:/^HA Source$/}).count()>0);
     const picker = view.locator('ha-date-range-nav');
     assert.equal(await picker.count(), 1);
     assert.equal(await page.evaluate(() => historyPickerLoads), 1);

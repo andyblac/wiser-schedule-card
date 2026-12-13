@@ -28,6 +28,8 @@ const languages: Record<string, unknown> = {
   sv,
 };
 const nativeKeys: Record<string, string> = {
+  'wiser.tariffs.price': 'ui.panel.config.energy.grid.dialog.cost_number_label',
+  'wiser.tariffs.source': 'ui.panel.config.developer-tools.tabs.statistics.data_table.source',
   'wiser.home.shutters': 'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
   'wiser.editor.reset_color': 'ui.panel.config.lovelace.dashboards.panel_detail.reset_to_default',
   'wiser.labels.time': 'ui.components.selectors.selector.types.time',

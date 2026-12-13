@@ -296,6 +296,8 @@ test('error-dialog OK uses the native HA common label in every language',()=>{
 
 test('generic schedule labels use native HA resources without catalogue duplicates in every language',()=>{
   const keys={
+    'wiser.tariffs.price':'ui.panel.config.energy.grid.dialog.cost_number_label',
+    'wiser.tariffs.source':'ui.panel.config.developer-tools.tabs.statistics.data_table.source',
     'wiser.home.shutters':'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
     'wiser.editor.reset_color':'ui.panel.config.lovelace.dashboards.panel_detail.reset_to_default',
     'wiser.labels.time':'ui.components.selectors.selector.types.time',
@@ -329,6 +331,8 @@ test('cold-start native resources load once per connection and language and rema
   for(const language of languages){
     const calls=[];
     const values={
+      'ui.panel.config.energy.grid.dialog.cost_number_label':`${language}: native price`,
+      'ui.panel.config.developer-tools.tabs.statistics.data_table.source':`${language}: native source`,
       'ui.panel.lovelace.strategy.home.home':`${language}: native home`,
       'ui.components.selectors.automation_behavior.trigger.options.all.label':`${language}: native all`,
       'component.switch.entity_component._.state.on':`${language}: native on`,
@@ -352,12 +356,16 @@ test('cold-start native resources load once per connection and language and rema
         return key=>key.startsWith('component.')?values[key]:undefined;
       },
     };
+    assert.equal(localizeForHass(hass,'wiser.tariffs.price'),'');
+    assert.equal(localizeForHass(hass,'wiser.tariffs.source'),'');
     assert.equal(localizeForHass(hass,'wiser.days.all'),'');
     assert.equal(localizeForHass(hass,'wiser.panel.menu'),`${language}: native sidebar`);
     const first=ensureTranslations(hass);
     assert.equal(ensureTranslations({...hass}),first);
     await first;
     assert.equal(localizeForHass({...hass},'wiser.panel.menu'),`${language}: native sidebar`);
+    assert.equal(localizeForHass({...hass},'wiser.tariffs.price'),`${language}: native price`);
+    assert.equal(localizeForHass({...hass},'wiser.tariffs.source'),`${language}: native source`);
     assert.equal(localizeForHass({...hass},'wiser.days.all'),`${language}: native all`);
     assert.equal(localizeForHass({...hass},'wiser.home.title'),`${language}: native home`);
     assert.equal(localizeForHass({...hass},'wiser.editor.on_color'),`${language}: native on`);
