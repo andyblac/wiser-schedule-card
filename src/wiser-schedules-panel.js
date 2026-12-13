@@ -343,7 +343,8 @@ class WiserSchedulesPanel extends HTMLElement {
       retry.textContent = this._t('wiser.panel.retry');
       retry.addEventListener('click', () => this._loadCards());
       main.replaceChildren(message, retry);
-      console.error('Unable to load Wiser schedules', error);
+      // UI errors may be translated; log their original English diagnostic.
+      console.error('Unable to load Wiser schedules', error?.cause || error);
     }
   }
 }
