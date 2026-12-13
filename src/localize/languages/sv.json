@@ -117,7 +117,6 @@
       "overview_details": "Översikt Detaljer",
       "device_details": "Schemadetaljer",
       "lighting": "Belysning",
-      "shutters": "Fönsterluckor",
       "onoff": "På/Av",
       "other": "Annat"
     },
@@ -134,7 +133,6 @@
       "low_color": "Låg",
       "high_color": "Hög",
       "closed_color": "Stängt",
-      "reset_color": "Återställ till standard",
       "hide_card_borders": "Dölj kortkanter",
       "display_only_help": "Förhindra schema- och värmeförändringar, inklusive för administratörer.",
       "hide_card_background": "Dölj kortbakgrund"

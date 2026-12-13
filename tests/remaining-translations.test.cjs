@@ -296,6 +296,8 @@ test('error-dialog OK uses the native HA common label in every language',()=>{
 
 test('generic schedule labels use native HA resources without catalogue duplicates in every language',()=>{
   const keys={
+    'wiser.home.shutters':'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
+    'wiser.editor.reset_color':'ui.panel.config.lovelace.dashboards.panel_detail.reset_to_default',
     'wiser.labels.time':'ui.components.selectors.selector.types.time',
     'wiser.labels.preset':'ui.card.climate.preset',
     'wiser.labels.custom_temperature':'ui.dialogs.more_info_control.climate.temperature',

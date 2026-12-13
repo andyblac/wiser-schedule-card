@@ -117,7 +117,6 @@
       "overview_details": "Détails de la vue d’ensemble",
       "device_details": "Détails du planning",
       "lighting": "Éclairage",
-      "shutters": "Volets",
       "onoff": "Marche/arrêt",
       "other": "Autres"
     },
@@ -134,7 +133,6 @@
       "low_color": "Basse",
       "high_color": "Haute",
       "closed_color": "Fermé",
-      "reset_color": "Rétablir la valeur par défaut",
       "hide_card_borders": "Masquer les bordures de la carte",
       "display_only_help": "Empêcher les modifications des plannings et du chauffage, même pour les administrateurs.",
       "hide_card_background": "Masquer le fond de la carte"

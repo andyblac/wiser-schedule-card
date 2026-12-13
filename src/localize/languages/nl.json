@@ -117,7 +117,6 @@
       "overview_details": "Overzichtsdetails",
       "device_details": "Schemadetails",
       "lighting": "Verlichting",
-      "shutters": "Luiken",
       "onoff": "Aan/uit",
       "other": "Anders"
     },
@@ -134,7 +133,6 @@
       "low_color": "Laag",
       "high_color": "Hoog",
       "closed_color": "Gesloten",
-      "reset_color": "Resetten naar standaard",
       "hide_card_borders": "Kaartranden verbergen",
       "display_only_help": "Voorkom schema- en verwarmingswijzigingen, ook voor beheerders.",
       "hide_card_background": "Kaartachtergrond verbergen"

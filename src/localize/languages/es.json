@@ -117,7 +117,6 @@
       "overview_details": "Detalles generales",
       "device_details": "Detalles del horario",
       "lighting": "Iluminación",
-      "shutters": "Persianas",
       "onoff": "Encendido/Apagado",
       "other": "Otro"
     },
@@ -134,7 +133,6 @@
       "low_color": "Bajo",
       "high_color": "Alto",
       "closed_color": "Cerrado",
-      "reset_color": "Restablecer los valores predeterminados",
       "hide_card_borders": "Ocultar bordes de tarjetas",
       "display_only_help": "Evite cambios de horarios y calefacción, incluso para los administradores.",
       "hide_card_background": "Ocultar fondo de tarjeta"

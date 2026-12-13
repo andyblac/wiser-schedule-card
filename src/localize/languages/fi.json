@@ -117,7 +117,6 @@
       "overview_details": "Yleiskatsaus Tiedot",
       "device_details": "Aikataulun tiedot",
       "lighting": "Valaistus",
-      "shutters": "Ikkunaluukut",
       "onoff": "Päälle/Pois",
       "other": "muu"
     },
@@ -134,7 +133,6 @@
       "low_color": "Matala",
       "high_color": "Korkea",
       "closed_color": "Suljettu",
-      "reset_color": "Palauta oletusarvo",
       "hide_card_borders": "Piilota korttien reunat",
       "display_only_help": "Estä aikataulu- ja lämmitysmuutokset, mukaan lukien ylläpitäjät.",
       "hide_card_background": "Piilota kortin tausta"

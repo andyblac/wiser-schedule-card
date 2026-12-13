@@ -117,7 +117,6 @@
       "overview_details": "Detalhes da visão geral",
       "device_details": "Detalhes da programação",
       "lighting": "Iluminação",
-      "shutters": "Persianas",
       "onoff": "Ligado/Desligado",
       "other": "Outro"
     },
@@ -134,7 +133,6 @@
       "low_color": "Baixo",
       "high_color": "Alto",
       "closed_color": "Fechado",
-      "reset_color": "Redefinir para o padrão",
       "hide_card_borders": "Ocultar bordas do cartão",
       "display_only_help": "Evite alterações de programação e aquecimento, inclusive para administradores.",
       "hide_card_background": "Ocultar fundo do cartão"

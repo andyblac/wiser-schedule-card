@@ -28,6 +28,8 @@ const languages: Record<string, unknown> = {
   sv,
 };
 const nativeKeys: Record<string, string> = {
+  'wiser.home.shutters': 'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
+  'wiser.editor.reset_color': 'ui.panel.config.lovelace.dashboards.panel_detail.reset_to_default',
   'wiser.labels.time': 'ui.components.selectors.selector.types.time',
   'wiser.labels.preset': 'ui.card.climate.preset',
   'wiser.labels.custom_temperature': 'ui.dialogs.more_info_control.climate.temperature',

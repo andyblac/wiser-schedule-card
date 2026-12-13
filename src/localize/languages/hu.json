@@ -117,7 +117,6 @@
       "overview_details": "Áttekintés részletei",
       "device_details": "Időprogram részletei",
       "lighting": "Világítás",
-      "shutters": "Redőnyök",
       "onoff": "Be/Ki",
       "other": "Egyéb"
     },
@@ -134,7 +133,6 @@
       "low_color": "Alacsony",
       "high_color": "Magas",
       "closed_color": "Zárt",
-      "reset_color": "Alapérték visszaállítása",
       "hide_card_borders": "Kártyaszegélyek elrejtése",
       "display_only_help": "Az időprogramok és a fűtés módosításának megakadályozása, rendszergazdák számára is.",
       "hide_card_background": "Kártyaháttér elrejtése"

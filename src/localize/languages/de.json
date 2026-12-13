@@ -117,7 +117,6 @@
       "overview_details": "Details in der Übersicht",
       "device_details": "Zeitplandetails",
       "lighting": "Beleuchtung",
-      "shutters": "Rollläden",
       "onoff": "Ein/Aus",
       "other": "Sonstige"
     },
@@ -134,7 +133,6 @@
       "low_color": "Niedrig",
       "high_color": "Hoch",
       "closed_color": "Geschlossen",
-      "reset_color": "Auf Standard zurücksetzen",
       "hide_card_borders": "Kartenrahmen ausblenden",
       "display_only_help": "Änderungen an Zeitplänen und Heizung verhindern, auch für Administratoren.",
       "hide_card_background": "Kartenhintergrund ausblenden"

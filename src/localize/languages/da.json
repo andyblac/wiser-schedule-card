@@ -117,7 +117,6 @@
       "overview_details": "Oversigt Detaljer",
       "device_details": "Tidsplan detaljer",
       "lighting": "Belysning",
-      "shutters": "Skodder",
       "onoff": "Til/Fra",
       "other": "Andet"
     },
@@ -134,7 +133,6 @@
       "low_color": "Lav",
       "high_color": "Høj",
       "closed_color": "Lukket",
-      "reset_color": "Nulstil til standard",
       "hide_card_borders": "Skjul kortkanter",
       "display_only_help": "Forhindre tidsplan og varmeændringer, herunder for administratorer.",
       "hide_card_background": "Skjul kortbaggrund"
