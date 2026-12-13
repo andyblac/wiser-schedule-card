@@ -294,8 +294,17 @@ test('error-dialog OK uses the native HA common label in every language',()=>{
   }
 });
 
-test('All, Manual and on/off colour labels use native HA resources without catalogue duplicates in every language',()=>{
+test('generic schedule labels use native HA resources without catalogue duplicates in every language',()=>{
   const keys={
+    'wiser.labels.time':'ui.components.selectors.selector.types.time',
+    'wiser.labels.preset':'ui.card.climate.preset',
+    'wiser.labels.custom_temperature':'ui.dialogs.more_info_control.climate.temperature',
+    'wiser.editor.control_colors':'ui.panel.config.devices.entities.control',
+    'wiser.editor.shutter_colors':'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
+    'wiser.editor.open_color':'component.cover.entity_component._.state.open',
+    'wiser.tariffs.today':'ui.components.date-range-picker.ranges.today',
+    'wiser.tariffs.history':'ui.dialogs.more_info_control.history',
+    'wiser.tariffs.date':'ui.components.selectors.selector.types.date',
     'wiser.days.all':'ui.components.selectors.automation_behavior.trigger.options.all.label',
     'wiser.panel.menu':'ui.sidebar.sidebar_toggle',
     'wiser.heating.manual':'ui.panel.lovelace.editor.card.generic.manual',
@@ -322,11 +331,20 @@ test('cold-start native resources load once per connection and language and rema
       'ui.components.selectors.automation_behavior.trigger.options.all.label':`${language}: native all`,
       'component.switch.entity_component._.state.on':`${language}: native on`,
       'component.wiser.entity.select.passive_mode_strategy.state.modulating':`${language}: native strategy`,
+      'ui.components.selectors.selector.types.time':`${language}: ui.components.selectors.selector.types.time`,
+      'ui.card.climate.preset':`${language}: ui.card.climate.preset`,
+      'ui.dialogs.more_info_control.climate.temperature':`${language}: ui.dialogs.more_info_control.climate.temperature`,
+      'ui.panel.config.devices.entities.control':`${language}: ui.panel.config.devices.entities.control`,
+      'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter':`${language}: ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter`,
+      'component.cover.entity_component._.state.open':`${language}: component.cover.entity_component._.state.open`,
+      'ui.components.date-range-picker.ranges.today':`${language}: ui.components.date-range-picker.ranges.today`,
+      'ui.dialogs.more_info_control.history':`${language}: ui.dialogs.more_info_control.history`,
+      'ui.components.selectors.selector.types.date':`${language}: ui.components.selectors.selector.types.date`,
     };
     const hass={connection:{},locale:{language},localize:key=>key==='ui.sidebar.sidebar_toggle'?`${language}: native sidebar`:'',
       loadFragmentTranslation:async fragment=>{
         calls.push(['fragment',fragment]);
-        return key=>key.startsWith(`ui.panel.${fragment}.`)||key.startsWith('ui.components.')?values[key]:undefined;
+        return key=>key.startsWith(`ui.panel.${fragment}.`)||key.startsWith('ui.components.')||key.startsWith('ui.card.')||key.startsWith('ui.dialogs.')?values[key]:undefined;
       },loadBackendTranslation:async(category,integrations)=>{
         calls.push([category,...integrations]);
         return key=>key.startsWith('component.')?values[key]:undefined;
@@ -342,6 +360,16 @@ test('cold-start native resources load once per connection and language and rema
     assert.equal(localizeForHass({...hass},'wiser.home.title'),`${language}: native home`);
     assert.equal(localizeForHass({...hass},'wiser.editor.on_color'),`${language}: native on`);
     assert.equal(localizeForHass({...hass},'wiser.heating.strategy_modulating'),`${language}: native strategy`);
+    assert.equal(localizeForHass({...hass},'wiser.labels.time'),`${language}: ui.components.selectors.selector.types.time`);
+    assert.equal(localizeForHass({...hass},'wiser.labels.preset'),`${language}: ui.card.climate.preset`);
+    assert.equal(localizeForHass({...hass},'wiser.labels.custom_temperature'),`${language}: ui.dialogs.more_info_control.climate.temperature`);
+    assert.equal(localizeForHass({...hass},'wiser.editor.control_colors'),`${language}: ui.panel.config.devices.entities.control`);
+    assert.equal(localizeForHass({...hass},'wiser.editor.shutter_colors'),`${language}: ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter`);
+    assert.equal(localizeForHass({...hass},'wiser.editor.open_color'),`${language}: component.cover.entity_component._.state.open`);
+    assert.equal(localizeForHass({...hass},'wiser.tariffs.today'),`${language}: ui.components.date-range-picker.ranges.today`);
+    assert.equal(localizeForHass({...hass},'wiser.tariffs.history'),`${language}: ui.dialogs.more_info_control.history`);
+    assert.equal(localizeForHass({...hass},'wiser.tariffs.date'),`${language}: ui.components.selectors.selector.types.date`);
+    assert.ok(calls.find(call=>call[0]==='entity_component').includes('cover'));
     assert.deepEqual(calls.filter(call=>call[0]==='fragment').map(call=>call[1]).sort(),['config','lovelace','profile']);
     assert.equal(calls.filter(call=>call[0]==='entity').length,1);
     assert.equal(calls.filter(call=>call[0]==='entity_component').length,1);

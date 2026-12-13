@@ -28,6 +28,15 @@ const languages: Record<string, unknown> = {
   sv,
 };
 const nativeKeys: Record<string, string> = {
+  'wiser.labels.time': 'ui.components.selectors.selector.types.time',
+  'wiser.labels.preset': 'ui.card.climate.preset',
+  'wiser.labels.custom_temperature': 'ui.dialogs.more_info_control.climate.temperature',
+  'wiser.editor.control_colors': 'ui.panel.config.devices.entities.control',
+  'wiser.editor.shutter_colors': 'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
+  'wiser.editor.open_color': 'component.cover.entity_component._.state.open',
+  'wiser.tariffs.today': 'ui.components.date-range-picker.ranges.today',
+  'wiser.tariffs.history': 'ui.dialogs.more_info_control.history',
+  'wiser.tariffs.date': 'ui.components.selectors.selector.types.date',
   'wiser.panel.menu': 'ui.sidebar.sidebar_toggle',
   'common.working': 'ui.common.loading',
   'wiser.days.all': 'ui.components.selectors.automation_behavior.trigger.options.all.label',
