@@ -7,7 +7,7 @@ import { HomeAssistant, LovelaceCardEditor, getLovelace } from 'custom-card-help
 
 import type { WiserScheduleCardConfig } from './types';
 import { CARD_VERSION, EViews } from './const';
-import { localize, localizeForHass } from './localize/localize';
+import { ensureTranslations, localize, localizeForHass } from './localize/localize';
 
 import './views/room-schedules';
 import './views/schedules-home';
@@ -80,8 +80,17 @@ export class WiserScheduleCard extends LitElement {
     };
   }
 
+  private _translationRequest?: Promise<void>;
+
   set hass(hass: HomeAssistant) {
     this._hass = hass;
+    const loading = ensureTranslations(hass);
+    if (loading && loading !== this._translationRequest) {
+      this._translationRequest = loading;
+      void loading.then(() => {
+        if (this._translationRequest === loading && this._hass) this._hass = { ...this._hass };
+      });
+    }
   }
 
   processConfigSchedule(): void {

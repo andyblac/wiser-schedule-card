@@ -83,6 +83,7 @@ function setup(storage = new Map()) {
     },
     customElements: { get: (key) => registry.get(key), define: (key, value) => registry.set(key, value) },
     document: { createElement: () => new Element() },
+    ensureTranslations: () => undefined,
     localizeForHass: (_hass, key, search = '', replace = '') => {
       const text = translations[key] || key;
       return search && replace ? text.replace(search, replace) : text;

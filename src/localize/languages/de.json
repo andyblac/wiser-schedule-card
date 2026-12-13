@@ -40,8 +40,7 @@
     },
     "days": {
       "weekdays": "Montag bis Freitag",
-      "weekend": "Wochenende",
-      "all": "Alle"
+      "weekend": "Wochenende"
     },
     "headings": {
       "schedule_actions": "Zeitplanaktionen",
@@ -139,8 +138,6 @@
       "shutter_colors": "Rollläden",
       "low_color": "Niedrig",
       "high_color": "Hoch",
-      "on_color": "Ein",
-      "off_color": "Aus",
       "closed_color": "Geschlossen",
       "open_color": "Offen",
       "reset_color": "Auf Standard zurücksetzen",
@@ -165,7 +162,6 @@
       "status": "Zeitplanstatus",
       "activity": "Aktivität",
       "following": "Zeitplan wird befolgt",
-      "manual": "Manuell",
       "override": "Vorübergehende Übersteuerung",
       "boost": "Boost aktiv",
       "away": "Abwesenheitsmodus",

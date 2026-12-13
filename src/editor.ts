@@ -5,7 +5,7 @@ import { property, state } from 'lit/decorators.js';
 import { ScheduleColorKey, WiserScheduleCardConfig } from './types';
 import { fetchHubs } from './data/websockets';
 import { loadHaControls, controlsLoadErrorMessage } from './components/ha-controls';
-import { localizeForHass } from './localize/localize';
+import { ensureTranslations, localizeForHass } from './localize/localize';
 import { CARD_VERSION, DEFAULT_SCHEDULE_COLORS } from './const';
 import { isHex } from './helpers';
 
@@ -22,6 +22,7 @@ export class WiserScheduleCardEditor extends LitElement implements LovelaceCardE
   @state() private _hubs: string[] = [];
   @state() private _error = '';
   private _requestId = 0;
+  private _translationRequest?: Promise<void>;
 
   public connectedCallback(): void {
     super.connectedCallback();
@@ -43,6 +44,15 @@ export class WiserScheduleCardEditor extends LitElement implements LovelaceCardE
   }
 
   protected updated(changed: PropertyValues): void {
+    if (changed.has('hass')) {
+      const loading = ensureTranslations(this.hass);
+      if (loading && loading !== this._translationRequest) {
+        this._translationRequest = loading;
+        void loading.then(() => {
+          if (this._translationRequest === loading && this.hass) this.hass = { ...this.hass };
+        });
+      }
+    }
     const oldConfig = changed.get('_config') as WiserScheduleCardConfig | undefined;
     if (
       (changed.has('hass') && !changed.get('hass')) ||

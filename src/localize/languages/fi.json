@@ -40,8 +40,7 @@
     },
     "days": {
       "weekdays": "arkipäivisin",
-      "weekend": "Viikonloppu",
-      "all": "Kaikki"
+      "weekend": "Viikonloppu"
     },
     "headings": {
       "schedule_actions": "Aikataulu toiminnot",
@@ -139,8 +138,6 @@
       "shutter_colors": "Ikkunaluukut",
       "low_color": "Matala",
       "high_color": "Korkea",
-      "on_color": "Päällä",
-      "off_color": "Pois päältä",
       "closed_color": "Suljettu",
       "open_color": "Avaa",
       "reset_color": "Palauta oletusarvo",
@@ -165,7 +162,6 @@
       "status": "Aikataulun tila",
       "activity": "Toiminta",
       "following": "Aikataulun mukaan",
-      "manual": "Manuaalinen",
       "override": "Väliaikainen ohitus",
       "boost": "Tehostus aktiivinen",
       "away": "Poissa tila",

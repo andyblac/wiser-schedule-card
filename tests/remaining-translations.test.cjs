@@ -293,3 +293,81 @@ test('error-dialog OK uses the native HA common label in every language',()=>{
     assert.equal(dialog._params.error,'Custom error');
   }
 });
+
+test('All, Manual and on/off colour labels use native HA resources without catalogue duplicates in every language',()=>{
+  const keys={
+    'wiser.days.all':'ui.components.selectors.automation_behavior.trigger.options.all.label',
+    'wiser.heating.manual':'ui.panel.lovelace.editor.card.generic.manual',
+    'wiser.editor.on_color':'component.switch.entity_component._.state.on',
+    'wiser.editor.off_color':'component.switch.entity_component._.state.off',
+  };
+  for(const language of languages){
+    const catalogue=JSON.parse(readFileSync(resolve(root,'localize/languages',language+'.json'),'utf8'));
+    for(const [key,nativeKey] of Object.entries(keys)){
+      assert.equal(key.split('.').reduce((node,part)=>node?.[part],catalogue),undefined);
+      assert.equal(localizeForHass({locale:{language},localize:requested=>{
+        assert.equal(requested,nativeKey);return `${language}: native label`;
+      }},key),`${language}: native label`);
+    }
+  }
+});
+
+test('cold-start native resources load once per connection and language and remain usable before HA publishes its new localizer',async()=>{
+  const {ensureTranslations}=load(resolve(root,'localize/localize.ts'));
+  for(const language of languages){
+    const calls=[];
+    const values={
+      'ui.panel.lovelace.strategy.home.home':`${language}: native home`,
+      'ui.components.selectors.automation_behavior.trigger.options.all.label':`${language}: native all`,
+      'component.switch.entity_component._.state.on':`${language}: native on`,
+      'component.wiser.entity.select.passive_mode_strategy.state.modulating':`${language}: native strategy`,
+    };
+    const hass={connection:{},locale:{language},localize:()=>'',
+      loadFragmentTranslation:async fragment=>{
+        calls.push(['fragment',fragment]);
+        return key=>key.startsWith(`ui.panel.${fragment}.`)||key.startsWith('ui.components.')?values[key]:undefined;
+      },loadBackendTranslation:async(category,integrations)=>{
+        calls.push([category,...integrations]);
+        return key=>key.startsWith('component.')?values[key]:undefined;
+      },
+    };
+    assert.equal(localizeForHass(hass,'wiser.days.all'),'');
+    const first=ensureTranslations(hass);
+    assert.equal(ensureTranslations({...hass}),first);
+    await first;
+    assert.equal(localizeForHass({...hass},'wiser.days.all'),`${language}: native all`);
+    assert.equal(localizeForHass({...hass},'wiser.home.title'),`${language}: native home`);
+    assert.equal(localizeForHass({...hass},'wiser.editor.on_color'),`${language}: native on`);
+    assert.equal(localizeForHass({...hass},'wiser.heating.strategy_modulating'),`${language}: native strategy`);
+    assert.deepEqual(calls.filter(call=>call[0]==='fragment').map(call=>call[1]).sort(),['config','lovelace','profile']);
+    assert.equal(calls.filter(call=>call[0]==='entity').length,1);
+    assert.equal(calls.filter(call=>call[0]==='entity_component').length,1);
+    await ensureTranslations(hass);
+    assert.equal(calls.length,5);
+  }
+});
+
+test('native resource loading retries failures and never applies an old language to the current profile',async()=>{
+  const {ensureTranslations}=load(resolve(root,'localize/localize.ts'));
+  const connection={};let fail=true;
+  const original=new Error('English resource loading diagnostic');
+  const french={connection,locale:{language:'fr'},localize:()=>'',loadFragmentTranslation:async()=>{
+    if(fail)throw original;
+    return key=>key.includes('generic.manual')?'FR native manual':undefined;
+  }};
+  await ensureTranslations(french);
+  assert.equal(localizeForHass(french,'wiser.heating.manual'),'');
+  assert.equal(logs.at(-1).at(-1),original);
+  assert.equal(original.message,'English resource loading diagnostic');
+  fail=false;await ensureTranslations(french);
+  assert.equal(localizeForHass(french,'wiser.heating.manual'),'FR native manual');
+  const finishes=[];
+  const old={connection:{},locale:{language:'fr'},localize:()=>'',
+    loadBackendTranslation:()=>new Promise(resolve=>{finishes.push(resolve);})};
+  const pending=ensureTranslations(old);await Promise.resolve();
+  const current={...old,locale:{language:'de'},loadBackendTranslation:async()=>key=>key.includes('state.on')?'DE native on':undefined};
+  await ensureTranslations(current);
+  for(const resolve of finishes)resolve(key=>key.includes('state.on')?'FR stale on':undefined);
+  await pending;
+  assert.equal(localizeForHass(current,'wiser.editor.on_color'),'DE native on');
+});

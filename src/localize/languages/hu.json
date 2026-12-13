@@ -40,8 +40,7 @@
     },
     "days": {
       "weekdays": "Hétköznapok",
-      "weekend": "Hétvége",
-      "all": "Összes"
+      "weekend": "Hétvége"
     },
     "headings": {
       "schedule_actions": "Időprogram-műveletek",
@@ -139,8 +138,6 @@
       "shutter_colors": "Redőnyök",
       "low_color": "Alacsony",
       "high_color": "Magas",
-      "on_color": "Be",
-      "off_color": "Ki",
       "closed_color": "Zárt",
       "open_color": "Nyitott",
       "reset_color": "Alapérték visszaállítása",
@@ -165,7 +162,6 @@
       "status": "Időprogram állapota",
       "activity": "Tevékenység",
       "following": "Időprogram követése",
-      "manual": "Kézi",
       "override": "Ideiglenes felülbírálás",
       "boost": "Gyorsfelfűtés aktív",
       "away": "Távolléti mód",

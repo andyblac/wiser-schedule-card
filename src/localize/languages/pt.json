@@ -40,8 +40,7 @@
     },
     "days": {
       "weekdays": "Dias da semana",
-      "weekend": "Fim de semana",
-      "all": "Todos"
+      "weekend": "Fim de semana"
     },
     "headings": {
       "schedule_actions": "Agendar ações",
@@ -139,8 +138,6 @@
       "shutter_colors": "Persianas",
       "low_color": "Baixo",
       "high_color": "Alto",
-      "on_color": "Ligado",
-      "off_color": "Desligado",
       "closed_color": "Fechado",
       "open_color": "Abrir",
       "reset_color": "Redefinir para o padrão",
@@ -165,7 +162,6 @@
       "status": "Status do agendamento",
       "activity": "Atividade",
       "following": "Seguindo cronograma",
-      "manual": "Manuais",
       "override": "Substituição temporária",
       "boost": "Impulso ativo",
       "away": "Modo ausente",

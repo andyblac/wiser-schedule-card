@@ -40,8 +40,7 @@
     },
     "days": {
       "weekdays": "Lun à Ven",
-      "weekend": "Sam et Dim",
-      "all": "Toute"
+      "weekend": "Sam et Dim"
     },
     "headings": {
       "schedule_actions": "Programmer des Actions",
@@ -139,8 +138,6 @@
       "shutter_colors": "Volets",
       "low_color": "Basse",
       "high_color": "Haute",
-      "on_color": "Marche",
-      "off_color": "Arrêt",
       "closed_color": "Fermé",
       "open_color": "Ouvert",
       "reset_color": "Rétablir la valeur par défaut",
@@ -165,7 +162,6 @@
       "status": "État du planning",
       "activity": "Activité",
       "following": "Suit le planning",
-      "manual": "Manuel",
       "override": "Dérogation temporaire",
       "boost": "Boost actif",
       "away": "Mode absence",

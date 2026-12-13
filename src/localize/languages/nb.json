@@ -40,8 +40,7 @@
     },
     "days": {
       "weekdays": "Hverdager",
-      "weekend": "Helg",
-      "all": "Alle"
+      "weekend": "Helg"
     },
     "headings": {
       "schedule_actions": "Planlegg handlinger",
@@ -139,8 +138,6 @@
       "shutter_colors": "Skodder",
       "low_color": "Lavt",
       "high_color": "Høy",
-      "on_color": "På",
-      "off_color": "Av",
       "closed_color": "Stengt",
       "open_color": "Åpne",
       "reset_color": "Tilbakestill til standard",
@@ -165,7 +162,6 @@
       "status": "Tidsplanstatus",
       "activity": "Aktivitet",
       "following": "Følger tidsplan",
-      "manual": "Manuell",
       "override": "Midlertidig overstyring",
       "boost": "Boost aktiv",
       "away": "Bortemodus",

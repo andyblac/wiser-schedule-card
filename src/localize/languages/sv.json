@@ -40,8 +40,7 @@
     },
     "days": {
       "weekdays": "Vardagar",
-      "weekend": "Helgen",
-      "all": "Alla"
+      "weekend": "Helgen"
     },
     "headings": {
       "schedule_actions": "Schemalägg åtgärder",
@@ -139,8 +138,6 @@
       "shutter_colors": "Fönsterluckor",
       "low_color": "Låg",
       "high_color": "Hög",
-      "on_color": "På",
-      "off_color": "Av",
       "closed_color": "Stängt",
       "open_color": "Öppna",
       "reset_color": "Återställ till standard",
@@ -165,7 +162,6 @@
       "status": "Schemastatus",
       "activity": "Aktivitet",
       "following": "Följer schema",
-      "manual": "Manuell",
       "override": "Tillfälligt åsidosättande",
       "boost": "Boost aktiv",
       "away": "Borta läge",

@@ -170,6 +170,55 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('wiser-schedule-card:visible').count(), 1);
     assert.deepEqual(errors, []);
     console.log('PASS bundled panel, native HA dialog/buttons, existing editor toggle and save without navigation');
+
+    const cold = await browser.newPage();
+    cold.on('pageerror', error => errors.push(error.message));
+    await cold.goto(`http://127.0.0.1:${server.address().port}`);
+    await cold.waitForFunction(() => window.ready);
+    await cold.evaluate(() => {
+      const hass = makeHass();
+      hass.connection = {subscribeMessage:async () => () => {}};
+      hass.locale = {...hass.locale, language:'fr'};
+      const original = hass.localize;
+      const labels = {
+        'ui.panel.lovelace.strategy.home.home':'FROID HOME',
+        'ui.panel.profile.user_preferences_header':'FROID APPEARANCE',
+        'component.switch.entity_component._.state.on':'FROID ON',
+      };
+      hass.localize = key => Object.hasOwn(labels,key) ? '' : original(key);
+      const calls = [];
+      hass.loadFragmentTranslation = async fragment => {
+        calls.push(['fragment',fragment]);
+        await new Promise(resolve => setTimeout(resolve,20));
+        return key => key.startsWith(`ui.panel.${fragment}.`) ? labels[key] : undefined;
+      };
+      hass.loadBackendTranslation = async (category, integrations) => {
+        calls.push([category,...integrations]);
+        await new Promise(resolve => setTimeout(resolve,20));
+        return key => key.startsWith('component.') ? labels[key] : undefined;
+      };
+      const card = document.createElement('wiser-schedule-card');
+      card.setConfig({hub:'hub-one',home_screen:'schedules'});card.hass = hass;
+      const editor = document.createElement('wiser-schedule-card-editor');
+      editor.setConfig({hub:'hub-one'});editor.hass = hass;
+      const panel = document.createElement('wiser-schedules-panel');
+      panel.hass = hass;
+      panel.panel = {config:{panel_id:'cold-panel',hubs:['hub-one'],card_configs:{}}};
+      document.querySelector('#mount').replaceChildren(card,editor,panel);
+      window.coldTranslations = {calls,card,editor,panel};
+    });
+    await cold.waitForFunction(() => {
+      const editor = window.coldTranslations.editor;
+      return editor.shadowRoot?.textContent.includes('FROID APPEARANCE')
+        && editor.shadowRoot?.textContent.includes('FROID ON');
+    });
+    await cold.locator('[role="toolbar"][aria-label="FROID HOME"]').first().waitFor();
+    assert.equal(await cold.locator('[role="toolbar"][aria-label="FROID HOME"]').count(),2);
+    const loads = await cold.evaluate(() => window.coldTranslations.calls);
+    assert.equal(loads.length,5,'Card, panel and editor share one native resource request per category.');
+    assert.deepEqual(errors,[]);
+    await cold.close();
+    console.log('PASS cold-start card, panel and editor load native translations and redraw without opening Settings or another dashboard');
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));

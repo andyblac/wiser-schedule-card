@@ -40,8 +40,7 @@
     },
     "days": {
       "weekdays": "Weekdagen",
-      "weekend": "Weekend",
-      "all": "Allemaal"
+      "weekend": "Weekend"
     },
     "headings": {
       "schedule_actions": "Plan acties",
@@ -139,8 +138,6 @@
       "shutter_colors": "Luiken",
       "low_color": "Laag",
       "high_color": "Hoog",
-      "on_color": "Aan",
-      "off_color": "Uit",
       "closed_color": "Gesloten",
       "open_color": "Openen",
       "reset_color": "Resetten naar standaard",
@@ -165,7 +162,6 @@
       "status": "Schemastatus",
       "activity": "Activiteit",
       "following": "Volgend schema",
-      "manual": "Handmatig",
       "override": "Tijdelijke overschrijving",
       "boost": "Boost actief",
       "away": "Afwezig-modus",

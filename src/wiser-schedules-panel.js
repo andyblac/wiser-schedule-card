@@ -1,4 +1,4 @@
-import { localizeForHass } from './localize/localize';
+import { ensureTranslations, localizeForHass } from './localize/localize';
 import { CARD_VERSION } from './const';
 
 /** Sidebar host for the existing Wiser schedule card. */
@@ -126,6 +126,13 @@ class WiserSchedulesPanel extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    const loading = ensureTranslations(hass);
+    if (loading && loading !== this._translationRequest) {
+      this._translationRequest = loading;
+      void loading.then(() => {
+        if (this._translationRequest === loading && this._hass) this.hass = { ...this._hass };
+      });
+    }
     this._localizeControls();
     for (const card of this._cards) card.hass = hass;
     for (const editor of this._editors) editor.hass = hass;

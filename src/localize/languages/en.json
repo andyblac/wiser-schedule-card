@@ -40,8 +40,7 @@
     },
     "days": {
       "weekdays": "Weekdays",
-      "weekend": "Weekend",
-      "all": "All"
+      "weekend": "Weekend"
     },
     "headings": {
       "schedule_actions": "Schedule Actions",
@@ -139,8 +138,6 @@
       "shutter_colors": "Shutters",
       "low_color": "Low",
       "high_color": "High",
-      "on_color": "On",
-      "off_color": "Off",
       "closed_color": "Closed",
       "open_color": "Open",
       "reset_color": "Reset to default",
@@ -165,7 +162,6 @@
       "status": "Schedule status",
       "activity": "Activity",
       "following": "Following schedule",
-      "manual": "Manual",
       "override": "Temporary override",
       "boost": "Boost active",
       "away": "Away mode",

@@ -29,6 +29,10 @@ const languages: Record<string, unknown> = {
 };
 const nativeKeys: Record<string, string> = {
   'common.working': 'ui.common.loading',
+  'wiser.days.all': 'ui.components.selectors.automation_behavior.trigger.options.all.label',
+  'wiser.heating.manual': 'ui.panel.lovelace.editor.card.generic.manual',
+  'wiser.editor.on_color': 'component.switch.entity_component._.state.on',
+  'wiser.editor.off_color': 'component.switch.entity_component._.state.off',
   'common.error': 'state_badge.default.error',
   'wiser.home.title': 'ui.panel.lovelace.strategy.home.home',
   'wiser.labels.state': 'ui.components.state-content-picker.state',
@@ -85,6 +89,59 @@ const nativeKeys: Record<string, string> = {
   'wiser.rooms.save_edit': 'ui.common.save',
 };
 
+type NativeLocalize = (key: string) => string | undefined;
+type TranslationHass = HomeAssistant & {
+  loadFragmentTranslation?: (fragment: string) => Promise<NativeLocalize | undefined>;
+  loadBackendTranslation?: (category: string, integrations: string[]) => Promise<NativeLocalize>;
+};
+interface TranslationLoad {
+  promise?: Promise<void>;
+  localizers: NativeLocalize[];
+}
+const translationLoads = new WeakMap<object, Map<string, TranslationLoad>>();
+const translationLanguage = (hass: HomeAssistant): string => hass.locale?.language || hass.language || 'en';
+
+/** Load native resources even when Schedules is opened before a dashboard or Settings. */
+export function ensureTranslations(hass: HomeAssistant | undefined): Promise<void> | undefined {
+  if (!hass) return undefined;
+  const native = hass as TranslationHass;
+  if (!native.loadFragmentTranslation && !native.loadBackendTranslation) return undefined;
+  const context = hass.connection || hass;
+  let languages = translationLoads.get(context);
+  if (!languages) {
+    languages = new Map();
+    translationLoads.set(context, languages);
+  }
+  const language = translationLanguage(hass);
+  let entry = languages.get(language);
+  if (entry?.promise) return entry.promise;
+  entry = { localizers: [] };
+  languages.set(language, entry);
+  const current = entry;
+  const fragments = [...new Set(Object.values(nativeKeys)
+    .map(key => /^ui\.panel\.([^.]+)\./.exec(key)?.[1])
+    .filter((fragment): fragment is string => !!fragment && fragment !== 'app'))];
+  const domains = [...new Set(Object.values(nativeKeys)
+    .map(key => /^component\.([^.]+)\.entity_component\./.exec(key)?.[1])
+    .filter((domain): domain is string => !!domain))];
+  const requests: Promise<NativeLocalize | undefined>[] = [];
+  if (native.loadFragmentTranslation) {
+    requests.push(...fragments.map(fragment => Promise.resolve().then(() => native.loadFragmentTranslation!(fragment))));
+  }
+  if (native.loadBackendTranslation) {
+    requests.push(Promise.resolve().then(() => native.loadBackendTranslation!('entity_component', domains)));
+    requests.push(Promise.resolve().then(() => native.loadBackendTranslation!('entity', ['wiser'])));
+  }
+  current.promise = Promise.all(requests).then(results => {
+    current.localizers = results.filter((value): value is NativeLocalize => typeof value === 'function');
+  }).catch(error => {
+    // Retry on a later HA update; retain the original diagnostic in English.
+    console.error('Unable to load Home Assistant schedule translations', error);
+    current.promise = undefined;
+  });
+  return current.promise;
+}
+
 function lookup(language: string, key: string): string | undefined {
   const value = key
     .split('.')
@@ -108,7 +165,12 @@ export function localize(key: string, search = '', replace = '', language?: stri
 export function localizeForHass(hass: HomeAssistant | undefined, key: string, search = '', replace = ''): string {
   const nativeKey = nativeKeys[key];
   if (nativeKey) {
-    const translated = hass?.localize(nativeKey) || '';
+    let translated = hass?.localize?.(nativeKey) || '';
+    if ((!translated || translated === nativeKey) && hass) {
+      const loaded = translationLoads.get(hass.connection || hass)?.get(translationLanguage(hass));
+      translated = loaded?.localizers.map(lookup => lookup(nativeKey)).find(value => !!value && value !== nativeKey) || '';
+    }
+    if (translated === nativeKey) translated = '';
     return search && replace ? translated.replace(search, replace) : translated;
   }
   return localize(key, search, replace, hass?.locale?.language || hass?.language);
