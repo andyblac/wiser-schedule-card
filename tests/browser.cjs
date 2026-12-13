@@ -2361,6 +2361,24 @@ const readStoredZip = (buffer) => {
       `the Passive period editor does not overflow at phone width: ${JSON.stringify(passiveEditorWidths)}`,
     );
     assert.equal(passiveChoiceBoxes.length, 3, 'Passive Mode uses a single three-way period control');
+    await rangeEditor.evaluate(async (el) => {
+      el.hass = { ...el.hass, locale: { ...el.hass.locale, language: 'fr' } };
+      await el.updateComplete;
+    });
+    const frenchPassiveLayout = await rangeEditor.evaluate((el) => {
+      const row = el.shadowRoot.querySelector('.passive-strategy-row').getBoundingClientRect();
+      const controls = el.shadowRoot.querySelector('.passive-strategy-controls').getBoundingClientRect();
+      return { rowWidth: row.width, controlsWidth: controls.width, leftOffset: controls.left - row.left };
+    });
+    assert.ok(
+      Math.abs(frenchPassiveLayout.rowWidth - frenchPassiveLayout.controlsWidth) < 2 &&
+        Math.abs(frenchPassiveLayout.leftOffset) < 2,
+      `French mobile passive choices use the full control row: ${JSON.stringify(frenchPassiveLayout)}`,
+    );
+    await rangeEditor.evaluate(async (el) => {
+      el.hass = { ...el.hass, locale: { ...el.hass.locale, language: 'en' } };
+      await el.updateComplete;
+    });
     assert.equal(
       await rangeEditor.locator('.passive-strategy-controls').getByRole('button', { name: 'Off', exact: true }).count(),
       1,

@@ -1474,8 +1474,7 @@ export class ScheduleSlotEditor extends LitElement {
     const state = String(setPoint).toLowerCase();
     if (state === 'unknown') return this.localize('wiser.heating.unknown');
     if (state === 'unavailable') return this.localize('wiser.moments.unavailable');
-    if (scheduleType === 'OnOff' && ['on', 'off'].includes(state))
-      return this.localize(`wiser.labels.${state}`);
+    if (scheduleType === 'OnOff' && ['on', 'off'].includes(state)) return this.localize(`wiser.labels.${state}`);
     if (scheduleType === 'Heating' && setPoint == -20) {
       return this.localize('wiser.editor.frost_protection');
     }
@@ -1835,10 +1834,14 @@ export class ScheduleSlotEditor extends LitElement {
           min-height: 44px;
           text-align: end;
         }
+        .passive-strategy-row {
+          grid-template-columns: minmax(0, 1fr);
+        }
         .passive-strategy-row > .section-header {
           display: none;
         }
         .passive-strategy-controls {
+          box-sizing: border-box;
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           align-items: stretch;
