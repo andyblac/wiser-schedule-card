@@ -28,8 +28,11 @@ export class HeatingStatus extends LitElement {
     const modes = this.entity?.attributes.preset_modes;
     if (!Array.isArray(modes)) return;
     // Prefer the current integration key, but send the exact advertised legacy value.
-    return modes.includes('cancel_overrides') ? 'cancel_overrides'
-      : modes.includes('Cancel Overrides') ? 'Cancel Overrides' : undefined;
+    return modes.includes('cancel_overrides')
+      ? 'cancel_overrides'
+      : modes.includes('Cancel Overrides')
+        ? 'Cancel Overrides'
+        : undefined;
   }
   private get canResume() {
     const a = this.entity?.attributes;
@@ -78,8 +81,12 @@ export class HeatingStatus extends LitElement {
     if (!this.hass) return html``;
     const a = entity?.attributes;
     const strategy = this.passiveStrategyEntityId ? this.hass.states[this.passiveStrategyEntityId]?.state : undefined;
+    const knownPassiveStrategy = ['modulating', 'temperature_limiter'].includes(strategy || '');
+    const passiveMode = !a?.is_passive ? 'off' : knownPassiveStrategy ? `strategy_${strategy}` : 'unknown';
     // Accept legacy CamelCase origins and the integration's normalized enum values.
-    const origin = String(a?.target_temperature_origin || '').replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+    const origin = String(a?.target_temperature_origin || '')
+      .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+      .toLowerCase();
     const status = !this.available
       ? 'unavailable'
       : !this.assigned
@@ -88,22 +95,20 @@ export class HeatingStatus extends LitElement {
           ? 'off'
           : entity!.state === 'heat'
             ? 'manual'
-            : a?.is_passive
-              ? 'passive'
-              : a?.is_boosted
-                ? 'boost'
-                : a?.is_override
-                  ? 'override'
-                  : (
-                      {
-                        from_schedule: 'following',
-                        from_away_mode: 'away',
-                        from_comfort_mode: 'comfort',
-                        from_eco_iq: 'eco',
-                        from_manual_override_during_away: 'away',
-                        from_boost_during_away: 'away',
-                      } as Record<string, string>
-                    )[origin] || 'unknown';
+            : a?.is_boosted
+              ? 'boost'
+              : a?.is_override
+                ? 'override'
+                : (
+                    {
+                      from_schedule: 'following',
+                      from_away_mode: 'away',
+                      from_comfort_mode: 'comfort',
+                      from_eco_iq: 'eco',
+                      from_manual_override_during_away: 'away',
+                      from_boost_during_away: 'away',
+                    } as Record<string, string>
+                  )[origin] || 'unknown';
     const modes = (entity?.attributes.hvac_modes || []).filter(
       (mode: string) => ['auto', 'heat', 'off'].includes(mode) && (mode !== 'auto' || this.assigned),
     );
@@ -119,10 +124,10 @@ export class HeatingStatus extends LitElement {
           <span>${this.text(status)}</span>
         </div>
         ${
-          status === 'passive' && ['modulating', 'temperature_limiter'].includes(strategy || '')
+          this.available && (a?.is_passive || knownPassiveStrategy)
             ? html`<div class="detail">
-                <span>${this.text('passive_strategy')}:</span>
-                <span>${this.text(`strategy_${strategy}`)}</span>
+                <span>${this.text('passive')}:</span>
+                <span>${this.text(passiveMode)}</span>
               </div>`
             : ''
         }

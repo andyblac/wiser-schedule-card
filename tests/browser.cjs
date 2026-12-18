@@ -1411,21 +1411,41 @@ const readStoredZip = (buffer) => {
       };
       document.querySelector('wiser-schedule-card').hass = { ...heatingHass };
     });
-    await page.getByText('Schedule status: HA Passive mode', { exact: true }).waitFor();
-    await page.getByText('Passive strategy: Temperature limiter', { exact: true }).waitFor();
+    await page.getByText('Schedule status: Following schedule', { exact: true }).waitFor();
+    await page.getByText('HA Passive mode: Temperature limiter', { exact: true }).waitFor();
     await page.evaluate(() => {
       const entity = heatingHass.states['climate.renamed'];
       heatingHass.states = {
         ...heatingHass.states,
         'climate.renamed': {
           ...entity,
-          attributes: { ...entity.attributes, is_passive: false },
+          attributes: { ...entity.attributes, is_override: true, target_temperature_origin: 'FromManualOverride' },
+        },
+      };
+      document.querySelector('wiser-schedule-card').hass = { ...heatingHass };
+    });
+    await page.getByText('Schedule status: Temporary override', { exact: true }).waitFor();
+    await page.getByText('HA Passive mode: Temperature limiter', { exact: true }).waitFor();
+    assert.equal(await button('Resume schedule').isVisible(), true);
+    await page.evaluate(() => {
+      const entity = heatingHass.states['climate.renamed'];
+      heatingHass.states = {
+        ...heatingHass.states,
+        'climate.renamed': {
+          ...entity,
+          attributes: {
+            ...entity.attributes,
+            is_passive: false,
+            is_override: false,
+            target_temperature_origin: 'FromSchedule',
+          },
         },
       };
       document.querySelector('wiser-schedule-card').hass = { ...heatingHass };
     });
     await page.getByText('Schedule status: Following schedule', { exact: true }).waitFor();
-    assert.equal(await page.getByText('Passive strategy: Temperature limiter', { exact: true }).count(), 0);
+    assert.equal(await page.getByText('HA Passive mode: Temperature limiter', { exact: true }).count(), 0);
+    await page.getByText('HA Passive mode: Off', { exact: true }).waitFor();
     await page.getByText('Activity: Idle', { exact: true }).waitFor();
     await heating.getByLabel('Mode', { exact: true }).selectOption('heat');
     await page.getByText('Schedule status: Manual', { exact: true }).waitFor();
