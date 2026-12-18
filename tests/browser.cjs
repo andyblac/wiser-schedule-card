@@ -2427,6 +2427,33 @@ const readStoredZip = (buffer) => {
       { enabled: true, scheduled: true, mode: false, strategy: 'temperature_limiter' },
       'selecting Off creates an explicit off override for this time slot',
     );
+    const passiveSnapshot = await rangeEditor.evaluate((el) => structuredClone(el.schedule));
+    assert.ok(
+      passiveSnapshot.ScheduleData.every((day, dayIndex) =>
+        day.slots.every(
+          (slot, slotIndex) =>
+            slot.PassiveScheduled === true &&
+            slot.PassiveStrategy === 'temperature_limiter' &&
+            slot.PassiveMode === !(dayIndex === 0 && slotIndex === 0),
+        ),
+      ),
+      'editing one period preserves the effective passive settings of every untouched period',
+    );
+    await rangeEditor.evaluate((el) => {
+      el.schedule.PassiveControlDefaults.Enabled = false;
+      el.selectPeriod('Friday', el.schedule.ScheduleData[4].slots.length - 1);
+      el.requestUpdate();
+    });
+    await rangeEditor.evaluate((el) => el.updateComplete);
+    assert.equal(
+      (await rangeEditor.locator('.passive-strategy-controls ha-button.selected').textContent()).trim(),
+      'Temperature limiter',
+      'untouched periods retain passive mode after the room switch changes',
+    );
+    await rangeEditor.evaluate((el) => {
+      el.selectPeriod('Monday', 0);
+      el.requestUpdate();
+    });
     assert.equal(
       await rangeEditor.getByRole('slider').inputValue(),
       '17',

@@ -146,6 +146,19 @@ export class ScheduleSlotEditor extends LitElement {
 
   private enableScheduledPassiveControl(slot: ScheduleSlot): void {
     if (!this.schedule) return;
+    // Once the schedule controls the room switch, inherited periods must keep
+    // their existing mode instead of following the last period's live state.
+    for (const day of this.schedule.ScheduleData) {
+      for (const item of day.slots) {
+        if (item.PassiveScheduled) continue;
+        const enabled = this.effectivePassiveMode(item);
+        const strategy = this.effectivePassiveStrategy(item);
+        item.PassiveScheduled = true;
+        item.PassiveMode = enabled;
+        item.PassiveStrategy = strategy;
+        item.UpperSetpoint ??= item.Setpoint;
+      }
+    }
     slot.PassiveScheduled = true;
     slot.UpperSetpoint ??= slot.Setpoint;
     this.schedule.PassiveRange = true;
@@ -153,8 +166,6 @@ export class ScheduleSlotEditor extends LitElement {
     this.schedule.MinUpperSetpoint ??= 5;
     this.schedule.MaxUpperSetpoint ??= 30;
     this.schedule.PassiveControl = true;
-    for (const day of this.schedule.ScheduleData)
-      for (const item of day.slots) item.PassiveScheduled = Boolean(item.PassiveScheduled);
   }
 
   private updateScheduledPassiveControl(value: 'off' | NonNullable<ScheduleSlot['PassiveStrategy']>): void {
