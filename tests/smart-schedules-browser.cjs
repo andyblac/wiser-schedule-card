@@ -46,7 +46,12 @@ const assert = require('node:assert/strict');
         };
         return hass;
       };
-      window.mountCard({home_screen:'schedules',panel_mode:true}).setAttribute('panel-mode','');
+      // Mock the active HA theme and use non-default card colours to verify precedence.
+      document.body.style.setProperty('--rgb-primary-color', '0,160,200');
+      window.smartColourOptions = {on_color:'#2358a6', off_color:'#824216'};
+      window.mountCard({
+        home_screen:'schedules',panel_mode:true,theme_colors:true,...window.smartColourOptions,
+      }).setAttribute('panel-mode','');
     });
     const normalTile = page.locator('wiser-schedules-home').locator('.schedule-tile').first();
     await normalTile.waitFor();
@@ -78,6 +83,13 @@ const assert = require('node:assert/strict');
     await view.getByRole('heading',{name:'Laundry plug'}).waitFor();
     await view.locator('wiser-schedule-slot-editor').getByRole('img',{name:/Automatic control/}).first().waitFor();
     await view.locator('wiser-schedule-slot-editor').getByRole('img',{name:/futureHubState/}).first().waitFor();
+    const timeline = view.locator('wiser-schedule-slot-editor');
+    const background = name => timeline.getByRole('img',{name}).first()
+      .evaluate(element => getComputedStyle(element).backgroundColor);
+    assert.equal(await background(/Automatic control/), 'rgba(0, 160, 200, 0.7)');
+    assert.equal(await background(/Consumption forced off/), 'rgba(0, 160, 200, 0.7)');
+    assert.match(await timeline.getByRole('img',{name:/Not reported/}).first()
+      .evaluate(element => getComputedStyle(element).backgroundImage), /repeating-linear-gradient/);
     assert.match(await view.evaluate(element => element.shadowRoot.textContent), /12:30/); // Hub wall time, not browser New York time.
     assert.match(await view.evaluate(element => element.shadowRoot.textContent), /Europe\/Paris/);
     assert.equal(await view.getByRole('button',{name:/add|save|delete|copy|assign/i}).count(),0);
@@ -117,11 +129,18 @@ const assert = require('node:assert/strict');
     await view.getByText(/not reporting any Smart schedule plans/).waitFor();
     await page.getByRole('button',{name:'Schedules',exact:true}).click();
     await page.locator('wiser-schedules-home').waitFor();
-    await page.evaluate(() => {window.smartData=structuredClone(window.initialSmartData); window.mountCard({home_screen:'schedules',display_only:true});});
+    await page.evaluate(() => {
+      window.smartData = structuredClone(window.initialSmartData);
+      window.mountCard({
+        home_screen:'schedules',display_only:true,theme_colors:false,...window.smartColourOptions,
+      });
+    });
     await page.getByRole('button',{name:'Smart schedules',exact:true}).click();
     await view.getByRole('button',{name:/Laundry plug/}).click();
     await view.getByRole('heading',{name:'Laundry plug'}).waitFor();
     assert.equal(await view.getByRole('button',{name:'Device controls',exact:true}).count(),0);
+    assert.equal(await background(/Automatic control/), 'rgb(35, 88, 166)');
+    assert.equal(await background(/Consumption forced off/), 'rgb(130, 66, 22)');
     assert.deepEqual(errors,[]);
     console.log('Smart schedules browser: tiles/detail/back navigation, dated timeline, commands, hub timezone, no assignment controls, expiry, empty/error/retry, mobile passed');
   } finally {
