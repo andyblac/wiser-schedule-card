@@ -46,11 +46,19 @@ const assert = require('node:assert/strict');
         };
         return hass;
       };
-      window.mountCard({home_screen:'schedules'});
+      window.mountCard({home_screen:'schedules',panel_mode:true}).setAttribute('panel-mode','');
     });
     const normalTile = page.locator('wiser-schedules-home').locator('.schedule-tile').first();
     await normalTile.waitFor();
     const normalSize = await normalTile.boundingBox();
+    const headerMetrics = element => {
+      const heading = element.querySelector('[slot="heading"]');
+      const subtitle = element.querySelector('[slot="subtitle"]');
+      const {x, y, height} = heading.getBoundingClientRect();
+      return {x, y, height, fontSize:getComputedStyle(heading).fontSize,
+        subtitleY:subtitle.getBoundingClientRect().y};
+    };
+    const normalHeader = await page.locator('wiser-schedules-home wiser-card-header').evaluate(headerMetrics);
     await page.getByRole('button',{name:'Smart schedules',exact:true}).click();
     const view = page.locator('wiser-smart-schedules');
     await view.getByRole('heading',{name:'Smart plugs',exact:true}).waitFor();
@@ -60,6 +68,9 @@ const assert = require('node:assert/strict');
     assert.equal(await view.getByText('ID: 1',{exact:true}).count(),1);
     assert.equal(await view.getByText('Consumption forced off',{exact:true}).count(),0);
     const smartSize = await view.locator('[data-category="smartplug"]').locator('.schedule-tile').boundingBox();
+    assert.deepEqual(await view.locator('wiser-card-header').evaluate(headerMetrics),normalHeader);
+    assert.ok(Math.abs(normalSize.x-smartSize.x) < 1);
+    assert.ok(Math.abs(normalSize.y-smartSize.y) < 1);
     assert.ok(Math.abs(normalSize.width-smartSize.width) < 1);
     assert.ok(Math.abs(normalSize.height-smartSize.height) < 1);
 

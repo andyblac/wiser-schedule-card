@@ -149,7 +149,9 @@ export class SmartSchedules extends SubscribeMixin(LitElement) {
     const plan = this.selected;
     const back = this.hass?.localize('ui.common.back') || 'Back';
     return html`<wiser-card-header .config=${this.config}>
-      <h3 slot="heading" class="schedule-title">${plan ? this.name(plan) : this.label('title')}</h3>
+      ${plan
+        ? html`<h3 slot="heading" class="schedule-title">${this.name(plan)}</h3>`
+        : html`<h2 slot="heading">${this.label('title')}</h2>`}
       ${plan ? html`<p slot="subtitle" class="schedule-id">${this.text('wiser.home.schedule_id')}: ${plan.id}</p>`
         : html`<p slot="subtitle">${this.label('read_only')} · ${this.label('timezone')} ${this.zone}</p>`}
       ${plan ? html`<div class="tools"><button class="tool back" title=${back} aria-label=${back} @click=${() => this.select()}><ha-icon .icon=${'mdi:arrow-left'}></ha-icon></button></div>`
