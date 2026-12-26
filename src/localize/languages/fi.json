@@ -199,6 +199,31 @@
       "invalid_setting": "Tiedosto sisältää virheellisen aikatauluasetuksen.",
       "invalid_passive_setting": "Tiedosto sisältää virheellisen passiivisen tilan asetuksen.",
       "empty_schedule": "Aikataulun on sisällettävä vähintään yksi jakso."
+    },
+    "smart": {
+      "title": "Älykkäät aikataulut",
+      "description": "Wiser laskee nämä suunnitelmat. Määritä älykkäät tilat Wiser Home -sovelluksessa. Laitteen ohjaus voi ohittaa suunnitelman; automaattiseen ohjaukseen palaaminen ei välttämättä käynnistä laitetta heti.",
+      "empty": "Tämä keskitin ei ilmoita älykkäitä aikatauluja. Tavalliset viikkoaikataulut löytyvät Aikataulut-näkymästä.",
+      "plan": "Suunnitelma",
+      "current_state": "Viimeksi ilmoitettu suunnitelman tila",
+      "automatic": "Automaattinen ohjaus",
+      "force_off": "Kulutus pakotettu pois päältä",
+      "valid_until": "Voimassa asti",
+      "expired": "Tämä suunnitelma on vanhentunut. Odotetaan uutta suunnitelmaa keskittimeltä.",
+      "unknown_validity": "Keskitin ei ole ilmoittanut kelvollista päättymisaikaa.",
+      "no_commands": "Suunniteltuja muutoksia ei ole ilmoitettu.",
+      "no_devices": "Liitettyä pistorasiaa tai sähköauton laturia ei ole ilmoitettu.",
+      "time": "Aika",
+      "action": "Suunniteltu toiminto",
+      "timezone": "Ajat aikavyöhykkeellä",
+      "controls": "Laitteen ohjaus",
+      "mode": "Ilmoitettu laitteen tila",
+      "unknown": "Ei ilmoitettu",
+      "read_only": "Vain luku",
+      "timeline": "Suunnitelman aikajana",
+      "expired_short": "Suunnitelma vanhentunut",
+      "smartplugs": "Älypistorasiat",
+      "ev_chargers": "Sähköauton laturit"
     }
   }
 }

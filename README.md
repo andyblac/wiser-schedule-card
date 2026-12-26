@@ -201,3 +201,30 @@ node scripts/build.mjs --release
 The dev command advances the development version; the release command prepares
 its final release version. `npm run build:dev` and `npm run build:release` call
 these same scripts. Builds use the existing Rollup configuration and versioning.
+
+### Smart schedules
+
+The **Smart schedules** toolbar button opens the hub-generated plans exposed by
+`wiser/schedules/smart` in the matching integration branch. It is separate from
+the editable weekly schedule views. Smart plans use the same tile component as
+ordinary schedules, grouped into Smart plugs and EV chargers, with ID
+summaries. Selecting a tile
+opens a detail view using the existing schedule slot renderer and time bar, with
+dated rows, linked devices, reported state, expiration and hub timezone. An
+expired plan is marked
+as expired even when no further hub update arrives.
+
+**Automatic control** means `selfManagement`, not a promise that a device is on
+or a car is charging. **Consumption forced off** means `consumptionForceOff`.
+Unknown states retain the hub's original label. Configure Smart modes in Wiser
+Home; this view does not edit the generated plan or select charging modes.
+
+Generated plans have no assignment selector or device-control button. Use the
+existing Home Assistant entity controls to override a device. No Add, Save,
+Delete, Copy, Assign or Export controls are offered for generated plans. With
+no reported plans, the view explains that regular weekly schedules are available
+in Schedules.
+
+Run `node tests/smart-schedules-browser.cjs` after building to exercise navigation,
+hub-local timestamps, device grouping, expiry, unknown states, mobile layout and
+empty/error/retry behaviour using fixtures without physical devices.

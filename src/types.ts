@@ -153,3 +153,37 @@ export interface TariffData {
   current_day: TariffInterval[];
   forecast: TariffInterval[];
 }
+
+/** Generated hub plans are separate from editable weekly Schedule objects. */
+export interface SmartPlan {
+  id: number;
+  read_only: true;
+  current_state: string | null;
+  expiration_date: string | null;
+  expires_at: string | null;
+  expired: boolean | null;
+  commands: {timestamp?: string; state?: string}[];
+  devices: {equipment_id: number; name: string; type: string; control_mode: string | null; entity_id: string | null}[];
+}
+export interface SmartScheduleData {
+  available: boolean;
+  time_zone: string;
+  schedules: SmartPlan[];
+}
+
+/** Read-only dated coverage rendered by the shared schedule slot editor. */
+export interface ScheduleTimelinePeriod {
+  start: number;
+  end: number;
+  setpoint: 'On' | 'Off' | 'Unknown';
+  label: string;
+  title: string;
+  reported: boolean;
+}
+export interface ScheduleTimelineRow {
+  id: string;
+  label: string;
+  start: number;
+  end: number;
+  periods: ScheduleTimelinePeriod[];
+}

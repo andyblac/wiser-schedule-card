@@ -199,6 +199,31 @@
       "invalid_setting": "Le fichier contient un réglage de programme non valide.",
       "invalid_passive_setting": "Le fichier contient un réglage du mode passif non valide.",
       "empty_schedule": "Le programme doit contenir au moins une période."
+    },
+    "smart": {
+      "title": "Programmes intelligents",
+      "description": "Wiser calcule ces programmes. Configurez les modes intelligents dans l’application Wiser Home. Les commandes de l’appareil peuvent remplacer le programme ; le retour au contrôle automatique ne démarre pas forcément l’appareil immédiatement.",
+      "empty": "Ce hub ne fournit aucun programme intelligent. Les programmes hebdomadaires sont disponibles dans Programmes.",
+      "plan": "Programme",
+      "current_state": "Dernier état du programme",
+      "automatic": "Contrôle automatique",
+      "force_off": "Consommation forcée à l’arrêt",
+      "valid_until": "Valide jusqu’au",
+      "expired": "Ce programme a expiré. En attente d’un nouveau programme du hub.",
+      "unknown_validity": "Le hub n’a pas fourni de date d’expiration valide.",
+      "no_commands": "Aucun changement prévu signalé.",
+      "no_devices": "Aucune prise ni borne liée signalée.",
+      "time": "Heure",
+      "action": "Action prévue",
+      "timezone": "Heures affichées en",
+      "controls": "Commandes de l’appareil",
+      "mode": "Mode signalé de l’appareil",
+      "unknown": "Non signalé",
+      "read_only": "Lecture seule",
+      "timeline": "Chronologie du programme",
+      "expired_short": "Programme expiré",
+      "smartplugs": "Prises connectées",
+      "ev_chargers": "Bornes de recharge"
     }
   }
 }

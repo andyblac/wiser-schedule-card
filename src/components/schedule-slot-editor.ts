@@ -7,7 +7,7 @@ import { property, state } from 'lit/decorators.js';
 import { HomeAssistant } from 'custom-card-helpers';
 import { nativeControlStyle } from '../styles';
 import { mdiRadiatorOff, mdiUnfoldMoreVertical } from '@mdi/js';
-import type { WiserScheduleCardConfig, ScheduleSlot, Schedule, ScheduleDay, SunTimes } from '../types';
+import type { WiserScheduleCardConfig, ScheduleSlot, Schedule, ScheduleDay, SunTimes, ScheduleTimelineRow, ScheduleTimelinePeriod } from '../types';
 import {
   color_map,
   find_previous_slot,
@@ -49,6 +49,8 @@ export class ScheduleSlotEditor extends LitElement {
   @property({ attribute: false }) config?: WiserScheduleCardConfig;
 
   @property({ attribute: false }) schedule?: Schedule;
+  @property({ attribute: false }) timelineRows?: ScheduleTimelineRow[];
+  @property() timelineTimeZone = 'UTC';
   @property({ attribute: false }) suntimes?: SunTimes;
 
   @property({ attribute: false }) editMode = false;
@@ -212,6 +214,17 @@ export class ScheduleSlotEditor extends LitElement {
   render(): TemplateResult {
     const fullWidth = parseFloat(getComputedStyle(this).getPropertyValue('width'));
     this._show_short_days = fullWidth < day_short_width;
+    if (this.hass && this.config && this.timelineRows) {
+      const rows = this.timelineRows;
+      const sharedAxis = rows.every(row => row.end - row.start === rows[0].end - rows[0].start);
+      const axis = (row:ScheduleTimelineRow) => html`<div class="wrapper" style="display:flex;height:28px;">
+        <div class="day dated">&nbsp;</div>
+        <wiser-time-bar style="width:100%" .hass=${this.hass} .rangeStart=${row.start} .rangeEnd=${row.end} .timeZone=${this.timelineTimeZone}></wiser-time-bar>
+      </div>`;
+      return html`<div class="slots-wrapper">${rows.map(row => html`
+        ${this.renderDay({day:row.id,slots:[]},row)}${sharedAxis ? '' : axis(row)}`)}
+        ${sharedAxis && rows.length ? axis(rows[0]) : ''}</div>`;
+    }
     if (!this.hass || !this.config || !this.suntimes || !this.schedule) return html``;
     return html`
             <div class = "slots-wrapper">
@@ -254,15 +267,17 @@ export class ScheduleSlotEditor extends LitElement {
         `;
   }
 
-  renderDay(day: ScheduleDay): TemplateResult {
+  renderDay(day: ScheduleDay, row?: ScheduleTimelineRow): TemplateResult {
     const slot: ScheduleSlot = { Time: '23:59', Setpoint: '0', SpecialTime: '' };
     return html`
       <div class="wrapper">
-        ${this.computeDayLabel(day.day)}
+        ${row ? html`<div class="day dated">${row.label}</div>` : this.computeDayLabel(day.day)}
         <div class="outer ${this._dropDay === day.day ? 'drop-target' : ''}" id="${day.day}">
           <div class="wrapper ${this.editMode || this.editable ? 'selectable' : ''}">
             ${
-              day.slots.length > 0
+              row ? row.periods.map((period,index) => this.renderSlot(
+                {Time:'00:00',Setpoint:period.setpoint,SpecialTime:''},index,day,{...period,rowStart:row.start,rowEnd:row.end}))
+                : day.slots.length > 0
                 ? day.slots.map((slot, index) => this.renderSlot(slot, index, day))
                 : this.renderEmptySlot(slot, -1, day, true)
             }
@@ -343,18 +358,18 @@ export class ScheduleSlotEditor extends LitElement {
     `;
   }
 
-  renderSlot(slot: ScheduleSlot, index: number, day: ScheduleDay) {
+  renderSlot(slot: ScheduleSlot, index: number, day: ScheduleDay, display?: ScheduleTimelinePeriod & {rowStart:number;rowEnd:number}) {
     const start_time = slot.Time;
     const end_time = get_end_time(day, index);
     const setpoint =
       slot.PassiveScheduled && !slot.PassiveMode ? this.scheduledPassiveOffTemperature(slot) : slot.Setpoint;
-    const width = ((stringTimeToSeconds(end_time) - stringTimeToSeconds(start_time)) / SEC_PER_DAY) * 100;
+    const width = display ? 100*(display.end-display.start)/(display.rowEnd-display.rowStart) : ((stringTimeToSeconds(end_time) - stringTimeToSeconds(start_time)) / SEC_PER_DAY) * 100;
     const inactiveLevel =
       !this.config!.theme_colors &&
       ['Lighting', 'Shutters'].includes(this.schedule_type!) &&
       Number(setpoint) === 0 &&
       !this.hasCustomInactiveLevelColor();
-    const colour = this.config!.theme_colors
+    const colour = display?.reported === false ? 'var(--secondary-background-color, #eeeeee)' : this.config!.theme_colors
       ? 'rgba(var(--rgb-primary-color), 0.7)'
       : inactiveLevel
         ? 'var(--secondary-background-color, #eeeeee)'
@@ -368,9 +383,9 @@ export class ScheduleSlotEditor extends LitElement {
           ) +
           ')';
     const labelColour =
-      this.config!.theme_colors || inactiveLevel ? 'var(--primary-text-color)' : this.contrastColour(colour);
-    const selected = this._activeSlot == index && this._activeDay == day.day;
-    const selectable = this.editMode || this.editable;
+      this.config!.theme_colors || inactiveLevel || display?.reported === false ? 'var(--primary-text-color)' : this.contrastColour(colour);
+    const selected = !display && this._activeSlot == index && this._activeDay == day.day;
+    const selectable = !display && (this.editMode || this.editable);
     const selectedBoundary =
       this.editMode && this._activeDay === day.day && (index === this._activeSlot || index === this._activeSlot + 1);
     const movable =
@@ -379,9 +394,9 @@ export class ScheduleSlotEditor extends LitElement {
       !SPECIAL_TIMES.includes(slot.SpecialTime) &&
       !SPECIAL_TIMES.includes(day.slots[index + 1].SpecialTime);
     const fullWidth = parseFloat(getComputedStyle(this).getPropertyValue('width'));
-    const label_class = (width / 100) * fullWidth < 35 ? 'setpoint rotate' : 'setpoint';
-    const settingLabel = this.computeTemperatureRangeLabel(slot);
-    const title =
+    const label_class = !display && (width / 100) * fullWidth < 35 ? 'setpoint rotate' : 'setpoint';
+    const settingLabel = display?.label ?? this.computeTemperatureRangeLabel(slot);
+    const title = display?.title ??
       this.localize('wiser.labels.start') +
       ' - ' +
       (slot.SpecialTime ? slot.SpecialTime + ' (' + start_time + ')' : start_time) +
@@ -396,20 +411,22 @@ export class ScheduleSlotEditor extends LitElement {
       this.passiveControlTitle(slot);
 
     return html`
-      ${index == 0 && start_time != '00:00' && start_time != '0:00' ? this.renderEmptySlot(slot, -1, day, false) : ''}
+      ${!display && index == 0 && start_time != '00:00' && start_time != '0:00' ? this.renderEmptySlot(slot, -1, day, false) : ''}
       <div
         id=${day.day + '|' + index}
-        class="slot ${selectable ? 'selectable' : null} ${selected ? 'selected' : null} ${
+        class="slot ${display?.reported === false ? 'unreported' : ''} ${selectable ? 'selectable' : null} ${selected ? 'selected' : null} ${
           movable ? 'movable' : null
         } ${inactiveLevel ? 'inactive-level' : null}"
         style="width:${Math.floor(width * 1000) / 1000}%; background:${colour}; --slot-label-color:${labelColour};"
         title="${title}"
+        role=${display ? 'img' : undefined}
+        aria-label=${display ? title : undefined}
         @click=${selectable ? this._slotClick : null}
         @pointerdown=${movable ? (event: PointerEvent) => this._handleSlotPointerStart(event, day, index) : null}
         slot="${index}"
       >
         <div class="slotoverlay ${selectable ? 'selectable' : null}">
-          <span class="${label_class}">${settingLabel}</span>
+          <span class="${label_class}">${!display || (width/100)*Math.max(0,fullWidth-140) >= Math.max(70,settingLabel.length*6) ? settingLabel : ''}</span>
         </div>
         ${SPECIAL_TIMES.includes(slot.SpecialTime) && !selectedBoundary ? this.renderSpecialTimeMarker(slot.SpecialTime) : ''}
         ${
@@ -1960,6 +1977,9 @@ export class ScheduleSlotEditor extends LitElement {
       .wrapper.selectable .slot.active:hover {
         background: rgba(var(--rgb-accent-color), 0.85);
       }
+      .slot.unreported {background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(127,127,127,.12) 7px 12px) !important;}
+      .wrapper .day.dated {white-space:normal;overflow-wrap:anywhere;flex:0 0 100px;max-width:100px;width:100px;line-height:1.3;min-height:40px;display:flex;align-items:center;padding-inline-end:12px;box-sizing:border-box;}
+      @media(max-width:600px) {.wrapper .day.dated {flex-basis:90px;max-width:90px;width:90px;}}
       .wrapper .day.short {
         max-width: 50px;
       }

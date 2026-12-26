@@ -199,6 +199,31 @@
       "invalid_setting": "Filen indeholder en ugyldig tidsplanindstilling.",
       "invalid_passive_setting": "Filen indeholder en ugyldig indstilling for passiv tilstand.",
       "empty_schedule": "Tidsplanen skal indeholde mindst én periode."
+    },
+    "smart": {
+      "title": "Smarte tidsplaner",
+      "description": "Wiser beregner disse planer. Konfigurer smarte tilstande i Wiser Home-appen. Enhedsstyring kan tilsidesætte planen; automatisk styring starter ikke nødvendigvis enheden med det samme.",
+      "empty": "Denne hub rapporterer ingen smarte tidsplaner. Almindelige ugeplaner findes under Tidsplaner.",
+      "plan": "Plan",
+      "current_state": "Senest rapporterede plantilstand",
+      "automatic": "Automatisk styring",
+      "force_off": "Forbrug tvunget fra",
+      "valid_until": "Gyldig indtil",
+      "expired": "Denne plan er udløbet. Venter på en ny plan fra hubben.",
+      "unknown_validity": "Hubben har ikke rapporteret et gyldigt udløbstidspunkt.",
+      "no_commands": "Ingen planlagte ændringer rapporteret.",
+      "no_devices": "Ingen tilknyttet stikkontakt eller elbiloplader rapporteret.",
+      "time": "Tid",
+      "action": "Planlagt handling",
+      "timezone": "Tider vist i",
+      "controls": "Enhedsstyring",
+      "mode": "Rapporteret enhedstilstand",
+      "unknown": "Ikke rapporteret",
+      "read_only": "Skrivebeskyttet",
+      "timeline": "Planens tidslinje",
+      "expired_short": "Planen er udløbet",
+      "smartplugs": "Smarte stikkontakter",
+      "ev_chargers": "Elbilopladere"
     }
   }
 }

@@ -199,6 +199,31 @@
       "invalid_setting": "O ficheiro contém uma definição de programa inválida.",
       "invalid_passive_setting": "O ficheiro contém uma definição do modo passivo inválida.",
       "empty_schedule": "O programa deve conter pelo menos um período."
+    },
+    "smart": {
+      "title": "Programações inteligentes",
+      "description": "O Wiser calcula estes planos. Configure os modos inteligentes na aplicação Wiser Home. Os controlos do dispositivo podem substituir o plano; regressar ao controlo automático não inicia necessariamente o dispositivo de imediato.",
+      "empty": "Este hub não comunica planos de programação inteligente. As programações semanais normais estão disponíveis em Programações.",
+      "plan": "Plano",
+      "current_state": "Último estado comunicado do plano",
+      "automatic": "Controlo automático",
+      "force_off": "Consumo forçado a desligar",
+      "valid_until": "Válido até",
+      "expired": "Este plano expirou. A aguardar um novo plano do hub.",
+      "unknown_validity": "O hub não comunicou uma hora de expiração válida.",
+      "no_commands": "Nenhuma alteração prevista comunicada.",
+      "no_devices": "Nenhuma tomada ou carregador de veículos associado comunicado.",
+      "time": "Hora",
+      "action": "Ação prevista",
+      "timezone": "Horas apresentadas em",
+      "controls": "Controlos do dispositivo",
+      "mode": "Modo comunicado do dispositivo",
+      "unknown": "Não comunicado",
+      "read_only": "Só de leitura",
+      "timeline": "Cronologia do plano",
+      "expired_short": "Plano expirado",
+      "smartplugs": "Tomadas inteligentes",
+      "ev_chargers": "Carregadores de veículos elétricos"
     }
   }
 }

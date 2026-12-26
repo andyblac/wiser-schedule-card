@@ -199,6 +199,31 @@
       "invalid_setting": "Het bestand bevat een ongeldige schema-instelling.",
       "invalid_passive_setting": "Het bestand bevat een ongeldige instelling voor de passieve modus.",
       "empty_schedule": "Het schema moet minimaal één periode bevatten."
+    },
+    "smart": {
+      "title": "Slimme schema’s",
+      "description": "Wiser berekent deze plannen. Configureer slimme modi in de Wiser Home-app. Apparaatbediening kan het plan overschrijven; terugkeren naar automatische bediening start het apparaat niet altijd onmiddellijk.",
+      "empty": "Deze hub meldt geen slimme schema’s. Gewone weekschema’s zijn beschikbaar onder Schema’s.",
+      "plan": "Plan",
+      "current_state": "Laatst gemelde planstatus",
+      "automatic": "Automatische bediening",
+      "force_off": "Verbruik geforceerd uit",
+      "valid_until": "Geldig tot",
+      "expired": "Dit plan is verlopen. Wachten op een nieuw plan van de hub.",
+      "unknown_validity": "De hub heeft geen geldige vervaltijd gemeld.",
+      "no_commands": "Geen geplande wijzigingen gemeld.",
+      "no_devices": "Geen gekoppelde stekker of laadpaal gemeld.",
+      "time": "Tijd",
+      "action": "Geplande actie",
+      "timezone": "Tijden weergegeven in",
+      "controls": "Apparaatbediening",
+      "mode": "Gemelde apparaatmodus",
+      "unknown": "Niet gemeld",
+      "read_only": "Alleen-lezen",
+      "timeline": "Tijdlijn van het plan",
+      "expired_short": "Plan verlopen",
+      "smartplugs": "Slimme stekkers",
+      "ev_chargers": "Laadpalen"
     }
   }
 }

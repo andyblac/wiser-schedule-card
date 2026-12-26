@@ -1,6 +1,6 @@
 import { fireEvent, HomeAssistant } from 'custom-card-helpers';
 import { TemplateResult } from 'lit';
-import { Schedule, Entities, ScheduleListItem, SunTimes } from '../types';
+import { Schedule, Entities, ScheduleListItem, SunTimes, SmartScheduleData } from '../types';
 
 /** Translate HA exception metadata for display while keeping original diagnostics English. */
 export async function formatWiserError(hass: HomeAssistant, error: any, service: string, fallback = ''): Promise<string> {
@@ -177,3 +177,6 @@ export function showErrorDialog(target: HTMLElement, title: string, error: strin
     dialogParams: { title: title, error: error },
   });
 }
+
+export const fetchSmartSchedules = (hass: HomeAssistant, hub: string): Promise<SmartScheduleData> =>
+  callWiserWS<SmartScheduleData>(hass, {type: 'wiser/schedules/smart', hub});

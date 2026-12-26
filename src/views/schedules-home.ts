@@ -1,6 +1,7 @@
 import '../components/home-navigation';
 import { customElement } from '../components/register-element';
 import '../components/card-header';
+import '../components/schedule-tiles';
 import { LitElement, html, css, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { SubscribeMixin } from '../components/subscribe-mixin';
@@ -134,30 +135,16 @@ export class SchedulesHome extends SubscribeMixin(LitElement) {
                   return schedules.length
                     ? html`<section data-category=${category}>
                         <h4>${this.localize('wiser.home.' + category)}</h4>
-                        <div class=${this.config.view_type === 'list' ? 'tiles list' : 'tiles'}>
-                          ${schedules.map(
-                            (schedule) =>
-                              html`<button
-                                class="schedule-tile"
-                                @click=${() => this.dispatchEvent(new CustomEvent('scheduleClick', { detail: schedule }))}
-                              >
-                                <ha-icon
-                                  .icon=${
-                                    schedule.Id === 1000 || schedule.Type.toLowerCase() === 'hotwater'
-                                      ? 'mdi:water-boiler'
-                                      : 'mdi:calendar-clock'
-                                  }
-                                ></ha-icon>
-                                <span
-                                  ><strong>${schedule.Name}</strong
-                                  ><small
-                                    >ID: ${schedule.Id} · ${schedule.Assignments}
-                                    ${this.localize('wiser.home.assignments')}</small
-                                  ></span
-                                ><span aria-hidden="true">›</span>
-                              </button>`,
-                          )}
-                        </div>
+                        <wiser-schedule-tiles
+                          .viewType=${this.config.view_type}
+                          .items=${schedules.map(schedule => ({
+                            title:schedule.Name,
+                            subtitle:`ID: ${schedule.Id} · ${schedule.Assignments} ${this.localize('wiser.home.assignments')}`,
+                            icon:schedule.Id === 1000 || schedule.Type.toLowerCase() === 'hotwater' ? 'mdi:water-boiler' : 'mdi:calendar-clock',
+                            value:schedule,
+                          }))}
+                          @tile-selected=${(event: CustomEvent) => this.dispatchEvent(new CustomEvent('scheduleClick',{detail:event.detail}))}
+                        ></wiser-schedule-tiles>
                       </section>`
                     : '';
                 })}`
@@ -210,34 +197,6 @@ export class SchedulesHome extends SubscribeMixin(LitElement) {
       color: var(--primary-color);
       flex-shrink: 0;
     }
-    .tiles {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
-      gap: 10px;
-    }
-    .tiles.list {
-      grid-template-columns: 1fr;
-    }
-    .schedule-tile {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-align: start;
-      min-height: 82px;
-    }
-    .schedule-tile span:first-of-type {
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    strong {
-      display: block;
-      font-weight: 500;
-    }
-    small {
-      display: block;
-      color: var(--secondary-text-color);
-      margin-top: 4px;
-    }
+
   `;
 }

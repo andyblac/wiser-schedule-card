@@ -199,6 +199,31 @@
       "invalid_setting": "Filen innehåller en ogiltig schemainställning.",
       "invalid_passive_setting": "Filen innehåller en ogiltig inställning för passivt läge.",
       "empty_schedule": "Schemat måste innehålla minst en period."
+    },
+    "smart": {
+      "title": "Smarta scheman",
+      "description": "Wiser beräknar dessa planer. Konfigurera smarta lägen i Wiser Home-appen. Enhetskontroller kan åsidosätta planen; automatisk styrning startar inte nödvändigtvis enheten omedelbart.",
+      "empty": "Den här hubben rapporterar inga smarta schemaplaner. Vanliga veckoscheman finns under Scheman.",
+      "plan": "Plan",
+      "current_state": "Senast rapporterade planstatus",
+      "automatic": "Automatisk styrning",
+      "force_off": "Förbrukning tvingad av",
+      "valid_until": "Giltig till",
+      "expired": "Den här planen har löpt ut. Väntar på en ny plan från hubben.",
+      "unknown_validity": "Hubben har inte rapporterat någon giltig utgångstid.",
+      "no_commands": "Inga planerade ändringar rapporterade.",
+      "no_devices": "Inget anslutet uttag eller elbilsladdare rapporterat.",
+      "time": "Tid",
+      "action": "Planerad åtgärd",
+      "timezone": "Tider visas i",
+      "controls": "Enhetskontroller",
+      "mode": "Rapporterat enhetsläge",
+      "unknown": "Inte rapporterat",
+      "read_only": "Skrivskyddad",
+      "timeline": "Planens tidslinje",
+      "expired_short": "Planen har löpt ut",
+      "smartplugs": "Smarta uttag",
+      "ev_chargers": "Elbilsladdare"
     }
   }
 }

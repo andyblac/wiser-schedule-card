@@ -16,19 +16,19 @@ export class HomeNavigation extends LitElement {
   @property({ type: Boolean }) canAdd = false;
   @property({ type: Boolean }) canExport = false;
   render() {
-    return html`${['schedules', 'overview', 'tariffs'].map(
+    return html`${['overview', 'schedules', 'smart', 'tariffs'].map(
       (view) =>
         html`<button
           class="tool"
           type="button"
-          title=${this.localize(view === 'tariffs' ? 'wiser.tariffs.title' : 'wiser.home.' + view)}
-          aria-label=${this.localize(view === 'tariffs' ? 'wiser.tariffs.title' : 'wiser.home.' + view)}
+          title=${this.localize(view === 'smart' ? 'wiser.smart.title' : view === 'tariffs' ? 'wiser.tariffs.title' : 'wiser.home.' + view)}
+          aria-label=${this.localize(view === 'smart' ? 'wiser.smart.title' : view === 'tariffs' ? 'wiser.tariffs.title' : 'wiser.home.' + view)}
           aria-pressed=${this.active === view}
           ?disabled=${view === 'tariffs' && !this.tariffsAvailable}
           @click=${() => this.dispatchEvent(new CustomEvent('home-view-changed', { detail: view, bubbles: true, composed: true }))}
         >
           <ha-icon
-            .icon=${view === 'tariffs' ? 'mdi:cash-clock' : view === 'schedules' ? 'mdi:calendar-clock' : 'mdi:view-dashboard-outline'}
+            .icon=${view === 'smart' ? 'mdi:calendar-sync' : view === 'tariffs' ? 'mdi:cash-clock' : view === 'schedules' ? 'mdi:calendar-clock' : 'mdi:view-dashboard-outline'}
           ></ha-icon>
         </button>`,
     )}${
@@ -48,7 +48,7 @@ export class HomeNavigation extends LitElement {
           </button>`
         : ''
     }${
-      this.active === 'tariffs'
+      (this.active === 'tariffs' || this.active === 'smart')
         ? ''
         : html`<button
             class="tool"

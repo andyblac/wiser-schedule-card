@@ -199,6 +199,31 @@
       "invalid_setting": "The file contains an invalid schedule setting.",
       "invalid_passive_setting": "The file contains an invalid Passive Mode setting.",
       "empty_schedule": "The schedule must contain at least one period."
+    },
+    "smart": {
+      "title": "Smart schedules",
+      "description": "Wiser calculates these plans. Configure Smart modes in the Wiser Home app. Device controls can override the plan; returning to automatic control does not necessarily start the device immediately.",
+      "empty": "This hub is not reporting any Smart schedule plans. Normal weekly schedules are available in Schedules.",
+      "plan": "Plan",
+      "current_state": "Last reported plan state",
+      "automatic": "Automatic control",
+      "force_off": "Consumption forced off",
+      "valid_until": "Valid until",
+      "expired": "This plan has expired. Waiting for a new plan from the hub.",
+      "unknown_validity": "The hub has not reported a valid expiration time.",
+      "no_commands": "No planned changes reported.",
+      "no_devices": "No linked plug or EV charger reported.",
+      "time": "Time",
+      "action": "Planned action",
+      "timezone": "Times shown in",
+      "controls": "Device controls",
+      "mode": "Reported device mode",
+      "unknown": "Not reported",
+      "read_only": "Read only",
+      "timeline": "Plan timeline",
+      "expired_short": "Plan expired",
+      "smartplugs": "Smart plugs",
+      "ev_chargers": "EV chargers"
     }
   }
 }

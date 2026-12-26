@@ -199,6 +199,31 @@
       "invalid_setting": "Die Datei enthält eine ungültige Zeitplaneinstellung.",
       "invalid_passive_setting": "Die Datei enthält eine ungültige Einstellung für den passiven Modus.",
       "empty_schedule": "Der Zeitplan muss mindestens einen Zeitraum enthalten."
+    },
+    "smart": {
+      "title": "Intelligente Zeitpläne",
+      "description": "Wiser berechnet diese Pläne. Konfigurieren Sie intelligente Modi in der Wiser Home-App. Die Gerätesteuerung kann den Plan übersteuern; die Rückkehr zur automatischen Steuerung startet das Gerät nicht unbedingt sofort.",
+      "empty": "Dieser Hub meldet keine intelligenten Zeitpläne. Normale Wochenpläne finden Sie unter Zeitpläne.",
+      "plan": "Plan",
+      "current_state": "Zuletzt gemeldeter Planzustand",
+      "automatic": "Automatische Steuerung",
+      "force_off": "Verbrauch zwangsweise ausgeschaltet",
+      "valid_until": "Gültig bis",
+      "expired": "Dieser Plan ist abgelaufen. Warten auf einen neuen Plan vom Hub.",
+      "unknown_validity": "Der Hub hat keine gültige Ablaufzeit gemeldet.",
+      "no_commands": "Keine geplanten Änderungen gemeldet.",
+      "no_devices": "Keine verknüpfte Steckdose oder Ladestation gemeldet.",
+      "time": "Zeit",
+      "action": "Geplante Aktion",
+      "timezone": "Zeitangaben in",
+      "controls": "Gerätesteuerung",
+      "mode": "Gemeldeter Gerätemodus",
+      "unknown": "Nicht gemeldet",
+      "read_only": "Schreibgeschützt",
+      "timeline": "Planverlauf",
+      "expired_short": "Plan abgelaufen",
+      "smartplugs": "Smarte Steckdosen",
+      "ev_chargers": "Ladestationen"
     }
   }
 }

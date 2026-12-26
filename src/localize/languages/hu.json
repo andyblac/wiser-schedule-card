@@ -199,6 +199,31 @@
       "invalid_setting": "A fájl érvénytelen ütemezési beállítást tartalmaz.",
       "invalid_passive_setting": "A fájl érvénytelen passzív mód beállítást tartalmaz.",
       "empty_schedule": "Az ütemezésnek legalább egy időszakot tartalmaznia kell."
+    },
+    "smart": {
+      "title": "Intelligens ütemezések",
+      "description": "A Wiser kiszámítja ezeket a terveket. Az intelligens módokat a Wiser Home alkalmazásban állíthatja be. Az eszközvezérlés felülírhatja a tervet; az automatikus vezérlésre való visszatérés nem feltétlenül indítja el azonnal az eszközt.",
+      "empty": "Ez a központ nem jelent intelligens ütemezési terveket. A szokásos heti ütemezések az Ütemezések nézetben érhetők el.",
+      "plan": "Terv",
+      "current_state": "A terv utoljára jelentett állapota",
+      "automatic": "Automatikus vezérlés",
+      "force_off": "Fogyasztás kényszerítetten kikapcsolva",
+      "valid_until": "Érvényes eddig",
+      "expired": "Ez a terv lejárt. Várakozás a központ új tervére.",
+      "unknown_validity": "A központ nem jelentett érvényes lejárati időt.",
+      "no_commands": "Nincs jelentett tervezett változás.",
+      "no_devices": "Nincs jelentett kapcsolt aljzat vagy autótöltő.",
+      "time": "Idő",
+      "action": "Tervezett művelet",
+      "timezone": "Időzóna",
+      "controls": "Eszközvezérlés",
+      "mode": "Jelentett eszközmód",
+      "unknown": "Nincs jelentve",
+      "read_only": "Csak olvasható",
+      "timeline": "A terv idővonala",
+      "expired_short": "Lejárt terv",
+      "smartplugs": "Okoskonnektorok",
+      "ev_chargers": "Elektromosautó-töltők"
     }
   }
 }

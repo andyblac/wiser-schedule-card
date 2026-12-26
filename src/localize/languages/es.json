@@ -199,6 +199,31 @@
       "invalid_setting": "El archivo contiene un ajuste de programa no válido.",
       "invalid_passive_setting": "El archivo contiene un ajuste del modo pasivo no válido.",
       "empty_schedule": "El programa debe contener al menos un periodo."
+    },
+    "smart": {
+      "title": "Programaciones inteligentes",
+      "description": "Wiser calcula estos planes. Configure los modos inteligentes en la aplicación Wiser Home. Los controles del dispositivo pueden anular el plan; volver al control automático no inicia necesariamente el dispositivo de inmediato.",
+      "empty": "Este hub no comunica ninguna programación inteligente. Las programaciones semanales normales están disponibles en Programaciones.",
+      "plan": "Plan",
+      "current_state": "Último estado comunicado del plan",
+      "automatic": "Control automático",
+      "force_off": "Consumo forzado a apagado",
+      "valid_until": "Válido hasta",
+      "expired": "Este plan ha caducado. Esperando un nuevo plan del hub.",
+      "unknown_validity": "El hub no ha comunicado una hora de caducidad válida.",
+      "no_commands": "No se han comunicado cambios previstos.",
+      "no_devices": "No se ha comunicado ningún enchufe ni cargador de vehículos vinculado.",
+      "time": "Hora",
+      "action": "Acción prevista",
+      "timezone": "Horas mostradas en",
+      "controls": "Controles del dispositivo",
+      "mode": "Modo comunicado del dispositivo",
+      "unknown": "No comunicado",
+      "read_only": "Solo lectura",
+      "timeline": "Cronología del plan",
+      "expired_short": "Plan caducado",
+      "smartplugs": "Enchufes inteligentes",
+      "ev_chargers": "Cargadores de vehículos eléctricos"
     }
   }
 }

@@ -8,14 +8,46 @@ import { getLocale } from '../helpers';
 import { formatAmPm, formatTime } from '../data/date-time/format_time';
 import { timeToString } from '../data/date-time/time';
 import { stringToDate } from '../data/date-time/string_to_date';
+import { tariffTimeFormatter } from '../data/tariffs';
 
 const SEC_PER_HOUR = 3600;
 
 @customElement('wiser-time-bar')
 export class TimeBar extends LitElement {
   @property({ attribute: false }) public hass?: HomeAssistant;
+  @property({attribute:false}) rangeStart?: number;
+  @property({attribute:false}) rangeEnd?: number;
+  @property() timeZone = 'UTC';
+  private resizeObserver?: ResizeObserver;
+  private measuredWidth = 0;
+  connectedCallback() {
+    super.connectedCallback();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(entries => {
+        const width = entries[0]?.contentRect.width || 0;
+        if (Math.abs(width-this.measuredWidth) > 1) {this.measuredWidth=width;this.requestUpdate();}
+      });
+      this.resizeObserver.observe(this);
+    }
+  }
+  disconnectedCallback() {this.resizeObserver?.disconnect();super.disconnectedCallback();}
+
 
   protected render(): TemplateResult {
+    if (this.hass && this.rangeStart !== undefined && this.rangeEnd !== undefined && this.rangeEnd > this.rangeStart) {
+      const duration = this.rangeEnd-this.rangeStart;
+      const width = this.measuredWidth || parseFloat(getComputedStyle(this).getPropertyValue('width')) || 460;
+      const minimumHours = Math.max(1,Math.ceil(duration/3600000/Math.max(1,width/60)));
+      const hours = [1,2,3,4,6,8,12,24].find(value => value >= minimumHours) || 24;
+      const time = tariffTimeFormatter(this.hass.locale.language,this.timeZone,
+        this.hass.locale.time_format === '12' ? true : this.hass.locale.time_format === '24' ? false : undefined);
+      const ticks:number[] = [];
+      for (let value=this.rangeStart;value<this.rangeEnd;value+=hours*3600000) ticks.push(value);
+      if (ticks.length > 1 && this.rangeEnd-ticks[ticks.length-1] < hours*3600000*.75) ticks.pop();
+      ticks.push(this.rangeEnd);
+      return html`<div id="time-bar" class="dated-time-wrapper">${ticks.map(value => html`
+        <span style=${`left:${100*(value-this.rangeStart!)/duration}%`} title=${time(value)}>${time(value)}</span>`)}</div>`;
+    }
     return html` <div id="time-bar" class="time-wrapper">${this.renderTimes()}</div> `;
   }
 
@@ -57,6 +89,10 @@ export class TimeBar extends LitElement {
         max-width: 100%;
         overflow: hidden;
       }
+      .dated-time-wrapper {position:relative;height:25px;white-space:nowrap;overflow:hidden;}
+      .dated-time-wrapper span {position:absolute;top:0;font-size:calc(12px + 1pt);color:var(--secondary-text-color);transform:translateX(-50%);}
+      .dated-time-wrapper span:first-child {transform:none;}
+      .dated-time-wrapper span:last-child {transform:translateX(-100%);}
       div.outer {
         width: 100%;
         overflow-x: hidden;
