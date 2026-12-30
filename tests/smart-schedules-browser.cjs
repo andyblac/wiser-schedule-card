@@ -71,6 +71,20 @@ const assert = require('node:assert/strict');
         };
         return hass;
       };
+      // Give the middle dot in the Smart subtitle different fallback font metrics.
+      const metricStyle = document.createElement('style');
+      metricStyle.id = 'smart-subtitle-font';
+      metricStyle.textContent = `@font-face {
+        font-family: ExtendedMetrics;
+        src: local("Arial"), local("Liberation Sans"), local("DejaVu Sans");
+        unicode-range: U+00B7;
+        ascent-override: 105%;
+        descent-override: 35%;
+        line-gap-override: 10%;
+      }`;
+      document.head.append(metricStyle);
+      document.body.style.fontFamily = 'ExtendedMetrics, system-ui, sans-serif';
+
       // Mock the active HA theme and use non-default card colours to verify precedence.
       document.body.style.setProperty('--rgb-primary-color', '0,160,200');
       window.smartColourOptions = { on_color: '#2358a6', off_color: '#824216' };
@@ -85,6 +99,7 @@ const assert = require('node:assert/strict');
     });
     const normalTile = page.locator('wiser-schedules-home').locator('.schedule-tile').first();
     await normalTile.waitFor();
+    await page.evaluate(() => document.fonts.ready);
     const normalSize = await normalTile.boundingBox();
     const headerMetrics = (element) => {
       const heading = element.querySelector('[slot="heading"]');
@@ -113,12 +128,17 @@ const assert = require('node:assert/strict');
       .waitFor();
     assert.equal(await view.getByText('ID: 1', { exact: true }).count(), 1);
     assert.equal(await view.getByText('Consumption forced off', { exact: true }).count(), 0);
+    await page.evaluate(() => document.fonts.ready);
     const smartSize = await view.locator('[data-category="smartplug"]').locator('.schedule-tile').boundingBox();
     assert.deepEqual(await view.locator('wiser-card-header').evaluate(headerMetrics), normalHeader);
     assert.ok(Math.abs(normalSize.x - smartSize.x) < 1);
-    assert.ok(Math.abs(normalSize.y - smartSize.y) < 1);
+    assert.ok(Math.abs(normalSize.y - smartSize.y) < 1, JSON.stringify({ normalSize, smartSize }));
     assert.ok(Math.abs(normalSize.width - smartSize.width) < 1);
     assert.ok(Math.abs(normalSize.height - smartSize.height) < 1);
+    await page.evaluate(() => {
+      document.querySelector('#smart-subtitle-font')?.remove();
+      document.body.style.removeProperty('font-family');
+    });
 
     await view.getByRole('button', { name: /Laundry plug/ }).click();
     await view.getByRole('heading', { name: 'Laundry plug' }).waitFor();

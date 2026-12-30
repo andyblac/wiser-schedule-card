@@ -63,7 +63,7 @@ export class WiserCardHeader extends LitElement {
       font-family: inherit;
       font-size: 14px;
       font-weight: 400;
-      line-height: normal;
+      line-height: 1.25;
     }
     header.panel {
       align-items: flex-start;
