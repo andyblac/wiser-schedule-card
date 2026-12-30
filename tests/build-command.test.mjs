@@ -47,7 +47,7 @@ test('direct build entry point formats locally and preserves channel flags', () 
       });
       assert.equal(result.status, 0, result.stderr);
       assert.deepEqual(commands(root), [
-        { name: 'format', args: ['--write', '.'] },
+        { name: 'format', args: ['--write', '--list-different', '.'] },
         { name: 'typecheck', args: ['--noEmit'] },
         { name: 'rollup', args: ['-c', '--bundleConfigAsCjs', ...(config ? [config] : [])] },
       ]);
@@ -80,7 +80,7 @@ test('failed TypeScript validation stops before Rollup', () => {
     });
     assert.notEqual(result.status, 0);
     assert.deepEqual(commands(root), [
-      { name: 'format', args: ['--write', '.'] },
+      { name: 'format', args: ['--write', '--list-different', '.'] },
       { name: 'typecheck', args: ['--noEmit'] },
     ]);
   } finally {

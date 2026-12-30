@@ -16,7 +16,10 @@ const run = (script, flags = []) =>
     stdio: 'inherit',
   });
 const checkFormatting = process.env.CI && process.env.CI !== 'false';
-run('node_modules/prettier/bin/prettier.cjs', [checkFormatting ? '--check' : '--write', '.']);
+run('node_modules/prettier/bin/prettier.cjs', [
+  ...(checkFormatting ? ['--check'] : ['--write', '--list-different']),
+  '.',
+]);
 run('node_modules/typescript/bin/tsc', ['--noEmit']);
 run('node_modules/rollup/dist/bin/rollup', [
   '-c',
