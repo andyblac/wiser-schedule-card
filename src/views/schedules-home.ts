@@ -109,7 +109,7 @@ export class SchedulesHome extends SubscribeMixin(LitElement) {
   protected render() {
     if (!this.hass) return html``;
     return html`
-      <wiser-card-header .config=${this.config}>
+      <wiser-card-header .config=${this.config} home-navigation>
         <h2 slot="heading">${this.localize('wiser.rooms.schedules')}</h2>
         ${this.config.panel_mode ? html`<p slot="subtitle">${this.localize('wiser.home.panel_subtitle')}</p>` : html``}
         <div class="home-tools" role="toolbar" aria-label=${this.localize('wiser.home.title')}>

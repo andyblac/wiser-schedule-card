@@ -26,6 +26,9 @@ export class WiserCardHeader extends LitElement {
       display: block;
       margin-bottom: 20px;
     }
+    :host([home-navigation]) {
+      container: wiser-home-header / inline-size;
+    }
     header {
       display: flex;
       align-items: center;
@@ -80,6 +83,27 @@ export class WiserCardHeader extends LitElement {
       margin-inline-start: auto;
       min-width: 0;
       max-width: 100%;
+    }
+    :host([home-navigation]) header.panel {
+      flex-wrap: nowrap;
+    }
+    :host([home-navigation]) header.panel .heading {
+      flex: 1;
+    }
+    :host([home-navigation]) header.panel .actions {
+      display: flex;
+      flex: none;
+      width: auto;
+    }
+    @container wiser-home-header (max-width: 36rem) {
+      :host([home-navigation]) header.panel {
+        flex-wrap: wrap;
+      }
+      :host([home-navigation]) header.panel .heading,
+      :host([home-navigation]) header.panel .actions {
+        flex: 0 0 100%;
+        margin-inline-start: 0;
+      }
     }
     @media (max-width: 600px) {
       header.panel ::slotted([slot='heading']) {

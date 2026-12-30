@@ -240,7 +240,7 @@ export class SmartSchedules extends SubscribeMixin(LitElement) {
   protected render() {
     const plan = this.selected;
     const back = this.hass?.localize('ui.common.back') || 'Back';
-    return html`<wiser-card-header .config=${this.config}>
+    return html`<wiser-card-header .config=${this.config} ?home-navigation=${!plan}>
         ${
           plan
             ? html`<h3 slot="heading" class="schedule-title">${this.name(plan)}</h3>`

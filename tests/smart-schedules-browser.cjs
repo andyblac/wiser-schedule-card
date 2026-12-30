@@ -84,6 +84,8 @@ const assert = require('node:assert/strict');
       }`;
       document.head.append(metricStyle);
       document.body.style.fontFamily = 'ExtendedMetrics, system-ui, sans-serif';
+      // A narrow dashboard column can wrap the toolbar despite a wide viewport.
+      document.querySelector('#mount').style.maxWidth = '540px';
 
       // Mock the active HA theme and use non-default card colours to verify precedence.
       document.body.style.setProperty('--rgb-primary-color', '0,160,200');
@@ -111,9 +113,11 @@ const assert = require('node:assert/strict');
         height,
         fontSize: getComputedStyle(heading).fontSize,
         subtitleY: subtitle.getBoundingClientRect().y,
+        actionsY: element.shadowRoot.querySelector('.actions').getBoundingClientRect().y,
       };
     };
     const normalHeader = await page.locator('wiser-schedules-home wiser-card-header').evaluate(headerMetrics);
+    assert.ok(normalHeader.actionsY > normalHeader.subtitleY, 'the toolbar stacks in a narrow card');
     await page.getByRole('button', { name: 'Smart schedules', exact: true }).click();
     const view = page.locator('wiser-smart-schedules');
     await view.getByRole('heading', { name: 'Smart plugs', exact: true }).waitFor();
