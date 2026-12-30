@@ -369,6 +369,7 @@ const readStoredZip = (buffer) => {
       afterDayCopy.target.some((slot) => slot.Time === beforeDayCopy.end),
       'cross-day copy restores the target schedule at the copied period end',
     );
+    await page.locator('wiser-schedule-slot-editor').evaluate((editor) => editor.selectPeriod('Monday', 0));
     await setBoundary(startLabel, '06:05');
     await setBoundary(endLabel, '21:55');
     await button('save').click();
