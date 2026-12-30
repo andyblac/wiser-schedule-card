@@ -1,12 +1,12 @@
 # Wiser Schedule Card
 
-A Home Assistant dashboard card for managing schedules provided by the Wiser integration. Browse schedules or open the device Overview to manage assignments and daily time slots.
+A Home Assistant dashboard card for managing schedules provided by the [Wiser Home](https://github.com/asantaga/wiserHomeAssistantPlatform) integration. Browse schedules or open the device Overview to manage assignments and daily time slots.
 
 Originally created by [Mark Parker (@msp1974)](https://github.com/msp1974).
 
 ## Installation and updates
 
-Wiser Schedule Card is installed and updated automatically through the [wiserHomeAssistantPlatform](https://github.com/asantaga/wiserHomeAssistantPlatform) integration’s update mechanism. Use the main integration to manage card updates; no separate card installation, JavaScript download, or manual dashboard resource version change is needed for normal releases.
+Wiser Schedule Card is installed and updated automatically through the [Wiser Home](https://github.com/asantaga/wiserHomeAssistantPlatform) integration’s update mechanism. Use the main integration to manage card updates; no separate card installation, JavaScript download, or manual dashboard resource version change is needed for normal releases.
 
 The integration detects the installed card’s version and manages its dashboard resource URL. After an update, refresh your browser or reopen the Home Assistant app if it still displays the previous version.
 
@@ -19,7 +19,7 @@ hub: your_hub_name
 
 ### Testing a development build
 
-Manual bundle replacement is only needed when testing a development version, using the same method as Wiser Zigbee Card:
+To test a development version, replace the bundle in your Wiser Home installation.
 
 Development versions are detected automatically too. Do not manually edit the dashboard resource URL or its version query string.
 
@@ -46,7 +46,11 @@ Only compatible heating schedules appear in the room chooser. Rooms without an a
 remain visible. Shared schedules are labelled because editing their times affects every
 room using them. Read-only users can view schedules but cannot assign or create them.
 
-The room view uses the integration’s existing room and schedule endpoints; no backend change is required.
+### Editing a period
+
+Select a period in edit mode, then tap its blue start or end time label to enter a time in five-minute increments. Changing the end also moves the next period’s start. You can still drag the timeline handles. Sunrise, sunset and the last boundary of the day follow their existing schedule rules.
+
+Save in the time dialog to apply the edit to the draft, then save the schedule to send it to the hub.
 
 ## Read-only tariffs
 
@@ -54,7 +58,7 @@ A **Tariffs** button is always visible in the existing Schedules and Overview to
 
 Times follow Home Assistant’s timezone and time-format preferences, including daylight-saving changes. Prices retain zero and negative values and use the currency supplied by the integration: Home Assistant’s currency by default, or the hub-specific **Configure → Tariffs → Currency override**. This changes currency labels, not exchange rates or prices. All tariff views remain read-only for administrators too.
 
-Requires the integration’s `wiser/tariffs` WebSocket endpoint (introduced in [PR #831](https://github.com/asantaga/wiserHomeAssistantPlatform/pull/831)). With older integration versions or hubs that provide no tariff data, the existing schedule views continue to work and the tariff button is disabled. Connection errors show a retry action; missing intervals have an explicit empty state.
+The tariff view is available with Wiser Home 2027.01.0 on supported hubs that supply tariff data. The tariff button is disabled when data is unavailable. Connection errors show a retry action; missing intervals have an explicit empty state.
 
 
 ### Tariff history
@@ -112,20 +116,21 @@ Browser checks use mocked Home Assistant elements and Wiser WebSocket responses.
 
 ## Development builds for testing
 
-The current release is **2.0.5**. Build it with `npm run build`.
-Its resource URL is `/wiser/wiser-schedule-card.js?v=2.0.5`. To create a numbered development build:
+The standard build uses the version in `package.json`. To create a numbered development build, run the following command.
 
 ```sh
 npm run build:dev
 ```
 
-After release `2.0.5`, the first successful development build is `2.0.6-beta.1-dev.1`; the next is `2.0.6-beta.1-dev.2`, and so on. After a beta such as `2.0.6-beta.1`, development continues as `2.0.6-beta.2-dev.1`.
+For example, from `2.1.11` the first development build is
+`2.1.12-beta.1-dev.1`, followed by `2.1.12-beta.1-dev.2`. After
+`2.1.12-beta.1`, development continues as `2.1.12-beta.2-dev.1`.
 Each build writes `dist/wiser-schedule-card.js` with that version embedded in the
 card, plus `dist/build-info.json` containing the version and dashboard resource URL.
 The command prints the URL for reference; the integration sets it automatically, including the development build number. No manual resource changes are needed. For example:
 
 ```text
-/wiser/wiser-schedule-card.js?v=2.0.6-beta.1-dev.1
+/wiser/wiser-schedule-card.js?v=2.1.12-beta.1-dev.1
 ```
 
 Copy `dist/wiser-schedule-card.js` over the integration’s
@@ -202,11 +207,11 @@ The dev command advances the development version; the release command prepares
 its final release version. `npm run build:dev` and `npm run build:release` call
 these same scripts. Builds use the existing Rollup configuration and versioning.
 
-### Smart schedules
+## Smart schedules
 
-The **Smart schedules** toolbar button opens the hub-generated plans exposed by
-`wiser/schedules/smart` in the matching integration branch. It is separate from
-the editable weekly schedule views. Smart plans use the same tile component as
+With Wiser Home 2027.01.0, the **Smart schedules** toolbar button opens
+read-only plans generated by supported hubs. Weekly schedules remain editable
+in the regular Schedules view. Smart plans use the same tile component as
 ordinary schedules, grouped into Smart plugs and EV chargers, with ID
 summaries. Selecting a tile
 opens a detail view using the existing schedule slot renderer and time bar, with
@@ -216,8 +221,8 @@ as expired even when no further hub update arrives.
 
 **Automatic control** means `selfManagement`, not a promise that a device is on
 or a car is charging. **Consumption forced off** means `consumptionForceOff`.
-Unknown states retain the hub's original label. Configure Smart modes in Wiser
-Home; this view does not edit the generated plan or select charging modes.
+Unknown states retain the hub's original label. Use the Schneider Electric Wiser
+Home app to configure Smart modes.
 
 Generated plans have no assignment selector or device-control button. Use the
 existing Home Assistant entity controls to override a device. No Add, Save,
