@@ -61,6 +61,7 @@ export class ScheduleSlotEditor extends LitElement {
   @state() _activeDay = '';
   @state() _show_short_days = false;
   @state() _dropDay = '';
+  @state() private _editingBoundary?: { day: ScheduleDay; index: number; end: boolean };
   @state() private _dragGhost?: {
     left: number;
     top: number;
@@ -102,6 +103,7 @@ export class ScheduleSlotEditor extends LitElement {
     if (!this.editMode) {
       this._activeSlot = -99;
       this._activeDay = '';
+      this._editingBoundary = undefined;
     }
     return true;
   }
@@ -110,6 +112,7 @@ export class ScheduleSlotEditor extends LitElement {
     this._activeSlot = -99;
     this._activeDay = '';
     this._dropDay = '';
+    this._editingBoundary = undefined;
     this._dragGhost = undefined;
     this.isDragging = false;
   }
@@ -253,6 +256,7 @@ export class ScheduleSlotEditor extends LitElement {
                 : null
             }
             ${this.editMode ? this.renderCopyDay() : null}
+            ${this.editMode ? this.renderBoundaryDialog() : null}
             ${
               this._dragGhost
                 ? html`<div
@@ -432,7 +436,7 @@ export class ScheduleSlotEditor extends LitElement {
         ${
           selected
             ? html`
-                ${stringToTime(day.slots[index].Time) > 0 ? this.renderBoundaryHandle(day, index, false) : ''}
+                ${this.renderBoundaryHandle(day, index, false)}
                 ${index < day.slots.length - 1 ? this.renderBoundaryHandle(day, index + 1, true) : ''}
               `
             : ''
@@ -442,8 +446,8 @@ export class ScheduleSlotEditor extends LitElement {
   }
 
   private renderBoundaryHandle(day: ScheduleDay, boundary: number, end: boolean): TemplateResult {
-    const specialTime = day.slots[boundary]?.SpecialTime;
-    if (SPECIAL_TIMES.includes(specialTime)) {
+    const slot = day.slots[boundary];
+    if (SPECIAL_TIMES.includes(slot.SpecialTime) || stringToTime(slot.Time) === 0) {
       return this.renderTooltip(day, boundary, end);
     }
     return html`
@@ -520,6 +524,16 @@ export class ScheduleSlotEditor extends LitElement {
     return isHex(color || '');
   }
 
+  private boundaryLimits(slots: ScheduleSlot[], index: number): { min: number; max: number } {
+    const step = this.stepSize * 60;
+    const previous = slots[index - 1];
+    const next = slots[index + 1];
+    return {
+      min: previous ? (Math.ceil(stringToTime(previous.Time) / step) + 1) * step : 0,
+      max: next ? (Math.floor(stringToTime(next.Time) / step) - 1) * step : SEC_PER_DAY - step,
+    };
+  }
+
   private activePeriodLabel(): string {
     const day = this.schedule?.ScheduleData.find((item) => item.day === this._activeDay);
     const slot = this.activeSlot();
@@ -529,7 +543,55 @@ export class ScheduleSlotEditor extends LitElement {
       stringToDate(timeToString(stringToTime(get_end_time(day, this._activeSlot)))),
       getLocale(this.hass!),
     );
-    return `${start}\u2013${end}`;
+    return `${start}–${end}`;
+  }
+
+  private async editBoundary(event: Event, day: ScheduleDay, index: number, end: boolean): Promise<void> {
+    event.stopPropagation();
+    this._editingBoundary = { day, index, end };
+    await this.updateComplete;
+    this.renderRoot.querySelector<HTMLDialogElement>('.period-time-dialog')?.showModal();
+  }
+
+  private renderBoundaryDialog(): TemplateResult | null {
+    if (!this._editingBoundary) return null;
+    const { day: { slots }, index, end } = this._editingBoundary;
+    const label = this.localize(end ? 'wiser.labels.end' : 'wiser.labels.start');
+    const { min, max } = this.boundaryLimits(slots, index);
+    return html`
+      <dialog class="period-time-dialog" aria-label=${label} @close=${() => (this._editingBoundary = undefined)}>
+        <form @submit=${(event: SubmitEvent) => {
+          event.preventDefault();
+          const form = event.currentTarget as HTMLFormElement;
+          const time = new FormData(form).get('time') as string;
+          form.closest('dialog')?.close();
+          if (stringToTime(time) === stringToTime(slots[index].Time)) return;
+          slots[index] = { ...slots[index], Time: time };
+          this.dispatchEvent(new CustomEvent('scheduleChanged', { detail: { schedule: this.schedule } }));
+          this.requestUpdate();
+        }}>
+          <label>
+            ${label}
+            <input
+              name="time"
+              type="time"
+              .value=${timeToStringShort(stringToTime(slots[index].Time))}
+              min=${timeToStringShort(min)}
+              max=${timeToStringShort(max)}
+              step=${this.stepSize * 60}
+              required
+              autofocus
+            />
+          </label>
+          <div class="period-time-actions">
+            <button type="button" @click=${(event: Event) => {
+              (event.currentTarget as HTMLElement).closest('dialog')?.close();
+            }}>${this.localize('wiser.panel.cancel')}</button>
+            <button type="submit" class="active">${this.localize('wiser.panel.save')}</button>
+          </div>
+        </form>
+      </dialog>
+    `;
   }
 
   renderSelectedPeriod(): TemplateResult {
@@ -891,23 +953,27 @@ export class ScheduleSlotEditor extends LitElement {
     `;
   }
 
-  renderTooltip(day: ScheduleDay, i: number, end = false): TemplateResult {
-    const slots = day.slots;
-    const res = SPECIAL_TIMES.includes(slots![i].SpecialTime);
+  private renderTooltip(day: ScheduleDay, index: number, end: boolean): TemplateResult {
+    const { Time, SpecialTime } = day.slots[index];
+    const special = SPECIAL_TIMES.includes(SpecialTime);
+    const time = formatTime(stringToDate(timeToString(stringToTime(Time))), getLocale(this.hass!));
+    const label = this.localize(end ? 'wiser.labels.end' : 'wiser.labels.start');
+    const { min, max } = this.boundaryLimits(day.slots, index);
     return html`
       <div class=${end ? 'tooltip-container center end-time' : 'tooltip-container center'}>
-        <div class="tooltip ${this._activeSlot === i ? 'active' : ''}">
-          ${
-            res
-              ? html`
-                  <ha-icon
-                    icon="hass:${slots![i].SpecialTime == SPECIAL_TIMES[0] ? 'weather-sunny' : 'weather-night'}"
-                  ></ha-icon>
-                  ${slots![i].SpecialTime}
-                `
-              : formatTime(stringToDate(timeToString(stringToTime(slots![i].Time))), getLocale(this.hass!))
-          }
-        </div>
+        ${!special && min <= max
+          ? html`<button
+              type="button"
+              class="tooltip"
+              aria-label=${`${label} ${time}`}
+              aria-haspopup="dialog"
+              @pointerdown=${(event: Event) => event.stopPropagation()}
+              @click=${(event: Event) => this.editBoundary(event, day, index, end)}
+            >${time}</button>`
+          : html`<div class="tooltip">${special
+              ? html`<ha-icon icon="hass:${SpecialTime === 'Sunrise' ? 'weather-sunny' : 'weather-night'}"></ha-icon>
+                  ${this.localize(`wiser.labels.${SpecialTime.toLowerCase()}`)}`
+              : time}</div>`}
       </div>
     `;
   }
@@ -1207,7 +1273,6 @@ export class ScheduleSlotEditor extends LitElement {
     if (ev.button !== 0) return;
     ev.preventDefault();
     ev.stopPropagation();
-    const activeDayIndex = days.indexOf(this._activeDay);
     let slots = this.schedule!.ScheduleData.filter((rday) => rday.day == this._activeDay)[0].slots;
     const marker = ev.currentTarget as HTMLElement;
     let m = marker;
@@ -1225,13 +1290,8 @@ export class ScheduleSlotEditor extends LitElement {
     const i = Number(marker.dataset.boundary);
     if (!Number.isInteger(i) || i < 0 || i >= slots.length) return;
 
-    const Tmin = i > 0 ? stringToTime(slots![i - 1].Time) + 60 * this.stepSize : 0;
-
-    const Tmax =
-      i < slots!.length - 1
-        ? (stringToTime(get_end_time(this.schedule!.ScheduleData[activeDayIndex], i)!) || SEC_PER_DAY) -
-          60 * this.stepSize
-        : SEC_PER_DAY - this.stepSize * 60;
+    const { min: Tmin, max: Tmax } = this.boundaryLimits(slots, i);
+    if (Tmin > Tmax) return;
 
     this.isDragging = true;
 
@@ -1257,7 +1317,7 @@ export class ScheduleSlotEditor extends LitElement {
       time = Math.round(time) >= SEC_PER_DAY ? SEC_PER_DAY : roundTime(time, this.stepSize);
       const timeString = timeToStringShort(time);
 
-      if (timeString == get_end_time(this.schedule!.ScheduleData[activeDayIndex], i)) return;
+      if (timeString === slots[i].Time) return;
 
       slots = Object.assign(slots, {
         [i]: {
@@ -1636,6 +1696,35 @@ export class ScheduleSlotEditor extends LitElement {
         color: var(--secondary-text-color);
         font-size: var(--ha-font-size-m, 16px);
         line-height: 1.4;
+      }
+      .period-time-dialog {
+        max-width: calc(100% - 32px);
+        padding: 20px;
+        border: 1px solid var(--divider-color);
+        border-radius: 14px;
+        background: var(--ha-card-background, var(--card-background-color));
+        color: var(--primary-text-color);
+      }
+      .period-time-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.4);
+      }
+      .period-time-dialog label {
+        display: grid;
+        gap: 8px;
+      }
+      .period-time-dialog input {
+        min-height: 40px;
+        padding: 4px 8px;
+        border: 1px solid var(--divider-color);
+        border-radius: 8px;
+        color: var(--primary-text-color);
+        background: var(--secondary-background-color);
+      }
+      .period-time-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 12px;
       }
       .editor-control-row {
         display: grid;
@@ -2142,7 +2231,7 @@ export class ScheduleSlotEditor extends LitElement {
         margin-left: 0px;
         text-align: left;
       }
-      div.tooltip {
+      .tooltip {
         display: inline-flex;
         margin: 0px auto;
         border-radius: 5px;
@@ -2160,16 +2249,23 @@ export class ScheduleSlotEditor extends LitElement {
         --tooltip-color: var(--primary-color);
         background: var(--primary-color);
       }
-      div.tooltip.active {
-        --tooltip-color: rgba(var(--rgb-accent-color), 0.7);
+      button.tooltip {
+        min-height: 36px;
+        border: 0;
       }
-      div.tooltip-container.left div.tooltip {
+      .tooltip-container button.tooltip:hover {
+        background: var(--primary-color);
+      }
+      .tooltip-container button.tooltip:focus-visible {
+        outline-color: var(--primary-text-color);
+      }
+      div.tooltip-container.left .tooltip {
         transform-origin: right bottom;
       }
-      div.tooltip-container.right div.tooltip {
+      div.tooltip-container.right .tooltip {
         transform-origin: left bottom;
       }
-      div.tooltip-container.center div.tooltip:before {
+      div.tooltip-container.center .tooltip:before {
         content: ' ';
         width: 0px;
         height: 0px;
@@ -2182,7 +2278,7 @@ export class ScheduleSlotEditor extends LitElement {
         top: 0px;
         left: 0px;
       }
-      div.tooltip-container.left div.tooltip:before {
+      div.tooltip-container.left .tooltip:before {
         content: ' ';
         border-top: 10px solid transparent;
         border-bottom: 10px solid transparent;
@@ -2196,7 +2292,7 @@ export class ScheduleSlotEditor extends LitElement {
         width: 0px;
         height: 0px;
       }
-      div.tooltip-container.right div.tooltip:before {
+      div.tooltip-container.right .tooltip:before {
         content: ' ';
         border-top: 10px solid transparent;
         border-bottom: 10px solid transparent;

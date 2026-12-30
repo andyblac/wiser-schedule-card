@@ -223,6 +223,44 @@ const readStoredZip = (buffer) => {
     assert.equal(await redoButton.isDisabled(), true);
     await page.locator('wiser-schedule-slot-editor [slot="0"] .slotoverlay span').first().click();
     assert.equal(await page.locator('.time-handle').count(), 2, 'selected slot has both movable boundaries');
+    const startLabel = page.locator('.tooltip-container:not(.end-time) button.tooltip');
+    const endLabel = page.locator('.tooltip-container.end-time button.tooltip');
+    const timeDialog = page.locator('dialog.period-time-dialog');
+    const timeInput = timeDialog.locator('input[type="time"]');
+    const saveTime = timeDialog.locator('button[type="submit"]');
+    const mondayTimes = () =>
+      page.locator('wiser-schedule-slot-editor').evaluate((el) => el.schedule.ScheduleData[0].slots.map((slot) => slot.Time));
+    const setBoundary = async (label, time) => {
+      await label.click();
+      await timeInput.fill(time);
+      await saveTime.click();
+      await timeDialog.waitFor({ state: 'hidden' });
+    };
+    await startLabel.press('Enter');
+    assert.equal(await timeInput.getAttribute('step'), '300');
+    assert.equal(await timeInput.inputValue(), '06:00');
+    await timeInput.fill('06:07');
+    await saveTime.click();
+    assert.equal(await timeDialog.isVisible(), true);
+    assert.deepEqual(await mondayTimes(), ['06:00', '22:00'], 'off-grid times do not enter the draft');
+    await timeInput.fill('06:05');
+    await saveTime.click();
+    await timeDialog.waitFor({ state: 'hidden' });
+    await setBoundary(endLabel, '21:55');
+    assert.deepEqual(await mondayTimes(), ['06:05', '21:55'], 'editing the end moves the following period start');
+    await endLabel.click();
+    await timeInput.fill('06:05');
+    await saveTime.click();
+    assert.equal(await timeDialog.isVisible(), true);
+    await page.keyboard.press('Escape');
+    await timeDialog.waitFor({ state: 'hidden' });
+    assert.deepEqual(await mondayTimes(), ['06:05', '21:55'], 'an overlapping boundary cannot be saved');
+    await undoButton.click();
+    await undoButton.click();
+    assert.deepEqual(await mondayTimes(), ['06:00', '22:00'], 'Undo restores both edited boundaries');
+    await page.locator('wiser-schedule-slot-editor [id="Monday|1"] .slotoverlay span').click();
+    assert.equal(await endLabel.count(), 0, 'the end of the day is fixed');
+    await page.locator('wiser-schedule-slot-editor [id="Monday|0"] .slotoverlay span').click();
     const endHandle = page.locator('.end-handle .time-handle');
     const endBox = await endHandle.boundingBox();
     await page.mouse.move(endBox.x + endBox.width / 2, endBox.y + endBox.height / 2);
@@ -329,6 +367,8 @@ const readStoredZip = (buffer) => {
       afterDayCopy.target.some((slot) => slot.Time === beforeDayCopy.end),
       'cross-day copy restores the target schedule at the copied period end',
     );
+    await setBoundary(startLabel, '06:05');
+    await setBoundary(endLabel, '21:55');
     await button('save').click();
     await button('edit').waitFor();
     assert.deepEqual(
@@ -338,6 +378,7 @@ const readStoredZip = (buffer) => {
     );
     const savedSchedule = await page.evaluate(() => fixture.calls.find((c) => c.type === 'wiser/schedule/save'));
     assert.equal(savedSchedule.schedule_id, 2);
+    assert.deepEqual(savedSchedule.schedule.ScheduleData[0].slots.map((slot) => slot.Time), ['06:05', '21:55']);
     assert.equal(Number(savedSchedule.schedule.ScheduleData[0].slots[0].Setpoint), Number(beforeDayCopy.setpoint));
     assert.equal(await page.getByLabel('Choose a schedule').isDisabled(), false);
     const downloadPromise = page.waitForEvent('download');
@@ -1918,6 +1959,8 @@ const readStoredZip = (buffer) => {
             ['Sunrise', 'Sunset'],
           );
           assert.equal(sunriseToSunset.activeSlot, 0, 'setting the end keeps the same period selected');
+          assert.equal(await editor.locator('button.tooltip').count(), 0);
+          assert.match((await editor.locator('.tooltip').allTextContents()).join(' '), /Sunrise.*Sunset/s);
           assert.deepEqual(
             await editor
               .locator('.special-times ha-button.selected')
