@@ -229,7 +229,9 @@ const readStoredZip = (buffer) => {
     const timeInput = timeDialog.locator('input[type="time"]');
     const saveTime = timeDialog.locator('button[type="submit"]');
     const mondayTimes = () =>
-      page.locator('wiser-schedule-slot-editor').evaluate((el) => el.schedule.ScheduleData[0].slots.map((slot) => slot.Time));
+      page
+        .locator('wiser-schedule-slot-editor')
+        .evaluate((el) => el.schedule.ScheduleData[0].slots.map((slot) => slot.Time));
     const setBoundary = async (label, time) => {
       await label.click();
       await timeInput.fill(time);
@@ -378,7 +380,10 @@ const readStoredZip = (buffer) => {
     );
     const savedSchedule = await page.evaluate(() => fixture.calls.find((c) => c.type === 'wiser/schedule/save'));
     assert.equal(savedSchedule.schedule_id, 2);
-    assert.deepEqual(savedSchedule.schedule.ScheduleData[0].slots.map((slot) => slot.Time), ['06:05', '21:55']);
+    assert.deepEqual(
+      savedSchedule.schedule.ScheduleData[0].slots.map((slot) => slot.Time),
+      ['06:05', '21:55'],
+    );
     assert.equal(Number(savedSchedule.schedule.ScheduleData[0].slots[0].Setpoint), Number(beforeDayCopy.setpoint));
     assert.equal(await page.getByLabel('Choose a schedule').isDisabled(), false);
     const downloadPromise = page.waitForEvent('download');

@@ -182,7 +182,9 @@ export class WiserScheduleCard extends LitElement {
     const cardStyle = `${this.config.hide_card_borders ? 'border-width: 0px;' : ''}${this.config.hide_card_background ? 'background: transparent; box-shadow: none; backdrop-filter: none;' : ''}`;
     if (!this.component_loaded)
       return html`<ha-card style=${cardStyle}
-        ><div class="status" role="status">${localizeForHass(this._hass, 'common.integration_unavailable')}</div></ha-card
+        ><div class="status" role="status">
+          ${localizeForHass(this._hass, 'common.integration_unavailable')}
+        </div></ha-card
       >`;
 
     if (this._view === EViews.SmartSchedules) {
@@ -313,7 +315,10 @@ export class WiserScheduleCard extends LitElement {
       this._view = EViews.Tariffs;
       return;
     }
-    if ((this._view === EViews.Tariffs || this._view === EViews.SmartSchedules) && (target === 'schedules' || target === 'overview')) {
+    if (
+      (this._view === EViews.Tariffs || this._view === EViews.SmartSchedules) &&
+      (target === 'schedules' || target === 'overview')
+    ) {
       this._homeView = target;
       this._view = EViews.Overview;
       this._resetHomeViews();

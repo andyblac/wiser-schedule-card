@@ -213,8 +213,9 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
       unit?.match(/^([A-Z]{3})\/kWh$/)?.[1] ||
       ({ '€/kWh': 'EUR', '£/kWh': 'GBP', '$/kWh': 'USD' } as Record<string, string>)[unit || ''];
     return formatNumberForHass(this.hass, value, {
-      minimumFractionDigits: 2, maximumFractionDigits: 6,
-      ...(currency ? {style: 'currency', currency} : {}),
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 6,
+      ...(currency ? { style: 'currency', currency } : {}),
     });
   }
   private daysForView(history: boolean) {
@@ -320,12 +321,7 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
     const history = this.tab === 'history';
     const label = (key: string) => this.label(key);
     const locale = localeForHass(this.hass).language;
-    const time = tariffTimeFormatter(
-      locale,
-      this.zone,
-      formatAmPm(localeForHass(this.hass)),
-      history,
-    );
+    const time = tariffTimeFormatter(locale, this.zone, formatAmPm(localeForHass(this.hass)), history);
     const date = new Intl.DateTimeFormat(locale, {
       timeZone: this.zone,
       year: 'numeric',
@@ -338,7 +334,8 @@ export class TariffSchedule extends SubscribeMixin(LitElement) {
       month: 'long',
       day: 'numeric',
     });
-    const coverage = (value: number) => formatNumberForHass(this.hass, value, {style: 'percent', maximumFractionDigits: 1});
+    const coverage = (value: number) =>
+      formatNumberForHass(this.hass, value, { style: 'percent', maximumFractionDigits: 1 });
     const stamp = (value: number) => (history ? `${date.format(value)} ${time(value)}` : time(value));
     const days = this.daysForView(history);
     const loading = history ? this.historyLoading : this.loading;

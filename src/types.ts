@@ -162,8 +162,14 @@ export interface SmartPlan {
   expiration_date: string | null;
   expires_at: string | null;
   expired: boolean | null;
-  commands: {timestamp?: string; state?: string}[];
-  devices: {equipment_id: number; name: string; type: string; control_mode: string | null; entity_id: string | null}[];
+  commands: { timestamp?: string; state?: string }[];
+  devices: {
+    equipment_id: number;
+    name: string;
+    type: string;
+    control_mode: string | null;
+    entity_id: string | null;
+  }[];
 }
 export interface SmartScheduleData {
   available: boolean;

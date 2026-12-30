@@ -20,9 +20,7 @@ export function scheduleImportErrorMessage(hass: HomeAssistant | undefined, erro
   console.error('Unable to import Wiser schedule', (error as ScheduleImportError)?.cause || error);
   if (error instanceof ScheduleImportError) {
     const key = error.translationKey;
-    const text = key.startsWith('ui.')
-      ? hass?.localize(key, error.placeholders)
-      : localizeForHass(hass, key);
+    const text = key.startsWith('ui.') ? hass?.localize(key, error.placeholders) : localizeForHass(hass, key);
     if (text && text !== key) return text;
   }
   return localizeForHass(hass, 'wiser.import.invalid_file');
@@ -81,13 +79,15 @@ export function scheduleExportJson(schedule: Schedule): string {
 
 export function importScheduleFile(text: string, target: Schedule): Schedule {
   let file;
-  try { file = JSON.parse(text); }
-  catch (cause) {
+  try {
+    file = JSON.parse(text);
+  } catch (cause) {
     const error = new ScheduleImportError('Invalid Wiser schedule JSON.');
     error.cause = cause;
     throw error;
   }
-  if (!file || file.format !== 'wiser-schedule' || ![1, 2].includes(file.version)) throw new ScheduleImportError('Unsupported schedule file.', 'wiser.import.invalid_file');
+  if (!file || file.format !== 'wiser-schedule' || ![1, 2].includes(file.version))
+    throw new ScheduleImportError('Unsupported schedule file.', 'wiser.import.invalid_file');
   const source = file.schedule;
   const kind = (target.SubType || target.Type).toLowerCase();
   if (!source || (source.SubType || source.Type)?.toLowerCase() !== kind)
@@ -95,11 +95,18 @@ export function importScheduleFile(text: string, target: Schedule): Schedule {
   const passiveRange = file.version === 2 && source.PassiveRange === true;
   const passiveControl = file.version === 2 && source.PassiveControl === true;
   const passiveData = passiveRange || passiveControl;
-  if (passiveData && kind !== 'heating') throw new ScheduleImportError('Passive scheduling requires a heating schedule.', 'wiser.import.heating_required');
+  if (passiveData && kind !== 'heating')
+    throw new ScheduleImportError('Passive scheduling requires a heating schedule.', 'wiser.import.heating_required');
   if (passiveRange && !passiveControl && target.PassiveRange !== true)
-    throw new ScheduleImportError('This schedule does not use a Passive Mode temperature range.', 'wiser.import.passive_unsupported');
+    throw new ScheduleImportError(
+      'This schedule does not use a Passive Mode temperature range.',
+      'wiser.import.passive_unsupported',
+    );
   if (passiveControl && target.Capabilities?.PassiveControl !== true)
-    throw new ScheduleImportError('This Wiser integration does not support Passive Mode scheduling.', 'wiser.import.passive_unsupported');
+    throw new ScheduleImportError(
+      'This Wiser integration does not support Passive Mode scheduling.',
+      'wiser.import.passive_unsupported',
+    );
   if (!Array.isArray(source.ScheduleData) || source.ScheduleData.length !== 7)
     throw new ScheduleImportError('The file must contain all seven days.', 'wiser.import.week_required');
   const seen = new Set<string>();

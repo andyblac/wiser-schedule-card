@@ -20,8 +20,7 @@ export class TariffChart extends LitElement {
     if (!this.day?.intervals.length) return html``;
     const locale = localeForHass(this.hass).language;
     const zone = this.timeZone;
-    const hour12 =
-      formatAmPm(localeForHass(this.hass));
+    const hour12 = formatAmPm(localeForHass(this.hass));
     const time = tariffTimeFormatter(locale, zone, hour12);
     const detailTime = tariffTimeFormatter(
       locale,
@@ -39,12 +38,12 @@ export class TariffChart extends LitElement {
     });
     const multipleDates = this.range && tariffDateKey(this.day.start, zone) !== tariffDateKey(this.day.end, zone);
     const detail = (value: number) => (this.range ? `${dates.format(value)} ${detailTime(value)}` : detailTime(value));
-    const price = (value: number) => formatNumberForHass(this.hass, value, {minimumFractionDigits: 2, maximumFractionDigits: 6});
+    const price = (value: number) =>
+      formatNumberForHass(this.hass, value, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
     const label = (key: string) => localizeForHass(this.hass, 'wiser.tariffs.' + key);
     if (this.geometry?.day !== this.day) this.geometry = { day: this.day, chart: tariffChart(this.day) };
     const chart = this.geometry.chart;
-    const step =
-      (hour12 ? 6 : 3) * 3600000;
+    const step = (hour12 ? 6 : 3) * 3600000;
     const ticks = this.range
       ? Array.from({ length: 5 }, (_, i) => this.day.start + ((this.day.end - this.day.start) * i) / 4)
       : Array.from(

@@ -61,10 +61,11 @@ const assert = require('node:assert/strict');
         hass.config.time_zone = 'Europe/London';
         hass.locale.time_format = '24';
         const nativeLocalize = hass.localize;
-        hass.localize = (key, ...args) => ({
-          'ui.panel.config.energy.grid.dialog.cost_number_label':'HA Price',
-          'ui.panel.config.developer-tools.tabs.statistics.data_table.source':'HA Source',
-        })[key] || nativeLocalize(key, ...args);
+        hass.localize = (key, ...args) =>
+          ({
+            'ui.panel.config.energy.grid.dialog.cost_number_label': 'HA Price',
+            'ui.panel.config.developer-tools.tabs.statistics.data_table.source': 'HA Source',
+          })[key] || nativeLocalize(key, ...args);
         const call = hass.callWS;
         hass.callWS = async (request) => {
           if (request.type === 'wiser/tariffs') {
@@ -144,7 +145,13 @@ const assert = require('node:assert/strict');
     assert.equal(await view.locator('tr[aria-current="time"]').count(), 1);
     assert.equal(await button('Add Schedule').count(), 0);
     assert.equal(await button('Export all schedules').count(), 0);
-    assert.equal(await view.locator('.intervals th').filter({hasText:/^HA Price$/}).count(),1);
+    assert.equal(
+      await view
+        .locator('.intervals th')
+        .filter({ hasText: /^HA Price$/ })
+        .count(),
+      1,
+    );
     assert.match(await view.locator('.intervals tbody tr').first().innerText(), /00:00/); // HA timezone, not browser's EST.
     assert.equal(await view.getByRole('tablist').count(), 1);
     assert.equal(await view.getByRole('tab').count(), 3);
@@ -227,7 +234,12 @@ const assert = require('node:assert/strict');
     assert.ok((await view.locator('wiser-tariff-chart .time-axis span').count()) >= 5);
     await tab('History').click();
     await view.locator('.intervals tbody tr').first().waitFor();
-    assert.ok(await view.locator('.intervals th').filter({hasText:/^HA Source$/}).count()>0);
+    assert.ok(
+      (await view
+        .locator('.intervals th')
+        .filter({ hasText: /^HA Source$/ })
+        .count()) > 0,
+    );
     const picker = view.locator('ha-date-range-nav');
     assert.equal(await picker.count(), 1);
     assert.equal(await page.evaluate(() => historyPickerLoads), 1);
@@ -370,33 +382,50 @@ const assert = require('node:assert/strict');
     await view.getByText('Prix actuel', { exact: true }).waitFor();
     assert.match(await view.locator('.summary strong').first().innerText(), /0,21/);
     // Number and clock preferences are independent of the interface language.
-    for (const [preference, sample] of [['comma_decimal', '0.21'], ['decimal_comma', '0,21'], ['none', '0.21']]) {
-      await page.evaluate(preference => {
+    for (const [preference, sample] of [
+      ['comma_decimal', '0.21'],
+      ['decimal_comma', '0,21'],
+      ['none', '0.21'],
+    ]) {
+      await page.evaluate((preference) => {
         const card = document.querySelector('wiser-schedule-card');
-        card.hass = {...card._hass, locale:{...card._hass.locale, number_format:preference}};
+        card.hass = { ...card._hass, locale: { ...card._hass.locale, number_format: preference } };
       }, preference);
-      await view.locator('.summary strong').first().filter({hasText:sample}).waitFor();
+      await view.locator('.summary strong').first().filter({ hasText: sample }).waitFor();
       const expected = await view.locator('wiser-tariff-chart').evaluate((chart, preference) => {
         const locale = preference === 'comma_decimal' ? 'en-US' : 'de';
         const values = chart.geometry.chart.ticks;
-        return values.map(value => preference === 'none' ? String(Math.round(value * 1e6) / 1e6)
-          : new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:6}).format(value));
+        return values.map((value) =>
+          preference === 'none'
+            ? String(Math.round(value * 1e6) / 1e6)
+            : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format(value),
+        );
       }, preference);
       assert.deepEqual(await view.locator('wiser-tariff-chart .y-axis span').allTextContents(), expected);
     }
-    for (const preference of ['system','language','12','24']) {
-      await page.evaluate(preference => {
+    for (const preference of ['system', 'language', '12', '24']) {
+      await page.evaluate((preference) => {
         const card = document.querySelector('wiser-schedule-card');
-        card.hass = {...card._hass,locale:{...card._hass.locale,time_format:preference}};
-      },preference);
+        card.hass = { ...card._hass, locale: { ...card._hass.locale, time_format: preference } };
+      }, preference);
       const chart = view.locator('wiser-tariff-chart');
-      await chart.evaluate(el=>el.updateComplete);
-      const expected = await chart.evaluate((el,preference) => {
-        const language=el.hass.locale.language;
-        const twelve=preference==='12' || (preference!=='24' && new Intl.DateTimeFormat(preference==='system'?undefined:language,{hour:'numeric'}).resolvedOptions().hour12===true);
-        return new Intl.DateTimeFormat(language,{hour:'2-digit',minute:'2-digit',hourCycle:twelve?'h12':'h23',timeZone:el.timeZone}).format(el.day.start);
-      },preference);
-      assert.equal(await chart.locator('.time-axis .first').first().innerText(),expected);
+      await chart.evaluate((el) => el.updateComplete);
+      const expected = await chart.evaluate((el, preference) => {
+        const language = el.hass.locale.language;
+        const twelve =
+          preference === '12' ||
+          (preference !== '24' &&
+            new Intl.DateTimeFormat(preference === 'system' ? undefined : language, {
+              hour: 'numeric',
+            }).resolvedOptions().hour12 === true);
+        return new Intl.DateTimeFormat(language, {
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: twelve ? 'h12' : 'h23',
+          timeZone: el.timeZone,
+        }).format(el.day.start);
+      }, preference);
+      assert.equal(await chart.locator('.time-axis .first').first().innerText(), expected);
     }
     await page.evaluate(() => {
       document.querySelector('wiser-schedule-card').hass = makeHass();

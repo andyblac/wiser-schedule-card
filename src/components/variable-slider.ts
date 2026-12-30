@@ -51,7 +51,9 @@ export class VariableSlider extends LitElement {
       <div class="checkbox-container">
         <div class="checkbox">${this.getCheckbox()}</div>
         <div class="slider">${this.getSlider()}</div>
-        <div class="value${this.disabled ? ' disabled' : ''}">${formatScheduleValue(this.hass, this._displayedValue, this.unit)}</div>
+        <div class="value${this.disabled ? ' disabled' : ''}">
+          ${formatScheduleValue(this.hass, this._displayedValue, this.unit)}
+        </div>
         ${this.minLabel || this.maxLabel ? html`<div class="end-labels${this.disabled ? ' disabled' : ''}"><span>${this.minLabel}</span><span>${this.maxLabel}</span></div>` : ''}
       </div>
     `;
@@ -74,7 +76,12 @@ export class VariableSlider extends LitElement {
   getCheckbox(): TemplateResult {
     if (!this.optional) return html``;
     return html`
-      <input type="checkbox" aria-label=${[this.hass?.localize('ui.common.enable'), this.label].filter(Boolean).join(': ')} @change=${this._toggleChecked} .checked=${!this.disabled} />
+      <input
+        type="checkbox"
+        aria-label=${[this.hass?.localize('ui.common.enable'), this.label].filter(Boolean).join(': ')}
+        @change=${this._toggleChecked}
+        .checked=${!this.disabled}
+      />
     `;
   }
 

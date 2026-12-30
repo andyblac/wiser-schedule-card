@@ -137,13 +137,16 @@ export class SchedulesHome extends SubscribeMixin(LitElement) {
                         <h4>${this.localize('wiser.home.' + category)}</h4>
                         <wiser-schedule-tiles
                           .viewType=${this.config.view_type}
-                          .items=${schedules.map(schedule => ({
-                            title:schedule.Name,
-                            subtitle:`ID: ${schedule.Id} · ${schedule.Assignments} ${this.localize('wiser.home.assignments')}`,
-                            icon:schedule.Id === 1000 || schedule.Type.toLowerCase() === 'hotwater' ? 'mdi:water-boiler' : 'mdi:calendar-clock',
-                            value:schedule,
+                          .items=${schedules.map((schedule) => ({
+                            title: schedule.Name,
+                            subtitle: `ID: ${schedule.Id} · ${schedule.Assignments} ${this.localize('wiser.home.assignments')}`,
+                            icon:
+                              schedule.Id === 1000 || schedule.Type.toLowerCase() === 'hotwater'
+                                ? 'mdi:water-boiler'
+                                : 'mdi:calendar-clock',
+                            value: schedule,
                           }))}
-                          @tile-selected=${(event: CustomEvent) => this.dispatchEvent(new CustomEvent('scheduleClick',{detail:event.detail}))}
+                          @tile-selected=${(event: CustomEvent) => this.dispatchEvent(new CustomEvent('scheduleClick', { detail: event.detail }))}
                         ></wiser-schedule-tiles>
                       </section>`
                     : '';
@@ -197,6 +200,5 @@ export class SchedulesHome extends SubscribeMixin(LitElement) {
       color: var(--primary-color);
       flex-shrink: 0;
     }
-
   `;
 }

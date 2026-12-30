@@ -15,14 +15,22 @@ export function formatScheduleChangeTime(hass: HomeAssistant, date: string, time
   // A fixed local date preserves the programmed clock time, including on DST transition days.
   const clock = formatTime(new Date(2000, 0, 1, hour, minute), locale);
   const day = new Intl.DateTimeFormat(locale.language, {
-    year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(date + 'T00:00:00Z'));
   return `${day} · ${clock}`;
 }
 
-export function formatScheduleSetting(hass: HomeAssistant, schedule: Schedule, kind: string, setpoint: string | number): string {
+export function formatScheduleSetting(
+  hass: HomeAssistant,
+  schedule: Schedule,
+  kind: string,
+  setpoint: string | number,
+): string {
   // Presets are user text, even when a name matches a standard state such as "On".
-  if (schedule.PresetOptions?.some(preset => preset.name.toLowerCase() === String(setpoint).toLowerCase())) {
+  if (schedule.PresetOptions?.some((preset) => preset.name.toLowerCase() === String(setpoint).toLowerCase())) {
     return String(setpoint);
   }
   const state = String(setpoint).toLowerCase();
@@ -41,12 +49,14 @@ export function formatScheduleSetting(hass: HomeAssistant, schedule: Schedule, k
 /** Translate presentation labels only; API type identifiers remain untouched. */
 export function scheduleTypeLabel(hass: HomeAssistant | undefined, type: string, subtype?: string): string {
   const kind = (subtype || type).replace(/[ _-]/g, '').toLowerCase();
-  const native = ({
-    heating: 'component.climate.entity_component._.state_attributes.hvac_action.state.heating',
-    lighting: 'panel.light',
-    shutters: 'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
-    onoff: 'ui.card.water_heater.on_off',
-  } as Record<string, string>)[kind];
+  const native = (
+    {
+      heating: 'component.climate.entity_component._.state_attributes.hvac_action.state.heating',
+      lighting: 'panel.light',
+      shutters: 'ui.panel.lovelace.editor.features.types.area-controls.controls_options.cover-shutter',
+      onoff: 'ui.card.water_heater.on_off',
+    } as Record<string, string>
+  )[kind];
   if (native) {
     const translated = hass?.localize(native);
     if (translated && translated !== native) return translated;

@@ -2,7 +2,13 @@ import { toolbarColors } from '../components/toolbar-colors';
 import { customElement } from '../components/register-element';
 import '../components/card-header';
 import { loadHaControls, controlsLoadErrorMessage } from '../components/ha-controls';
-import { importScheduleFile, scheduleExportJson, scheduleExportName, ScheduleImportError, scheduleImportErrorMessage } from '../data/schedule-file';
+import {
+  importScheduleFile,
+  scheduleExportJson,
+  scheduleExportName,
+  ScheduleImportError,
+  scheduleImportErrorMessage,
+} from '../data/schedule-file';
 import { stringToTime } from '../data/date-time/time';
 import { notifyViewReady } from '../components/view-ready';
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
@@ -168,9 +174,10 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
   private async loadData() {
     this.error = undefined;
     if (!this.embedded) {
-      try { await loadHaControls(); }
-      catch (error) {
-        this.error = {code: 'ha_controls_unavailable', message: controlsLoadErrorMessage(this.hass, error)};
+      try {
+        await loadHaControls();
+      } catch (error) {
+        this.error = { code: 'ha_controls_unavailable', message: controlsLoadErrorMessage(this.hass, error) };
         await notifyViewReady(this);
         return;
       }
@@ -414,7 +421,11 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
       await this.loadData();
     } catch (error) {
       await this.loadData();
-      showErrorDialog(this, this.localize('wiser.headings.schedule_assignment'), (error as Error).message || this.localize('common.load_failed'));
+      showErrorDialog(
+        this,
+        this.localize('wiser.headings.schedule_assignment'),
+        (error as Error).message || this.localize('common.load_failed'),
+      );
     } finally {
       this.assigningDevices = false;
     }
@@ -566,7 +577,11 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
       );
       await this.loadData();
     } catch (error) {
-      showErrorDialog(this, this.localize('wiser.headings.schedule_assignment'), (error as Error).message || this.localize('common.load_failed'));
+      showErrorDialog(
+        this,
+        this.localize('wiser.headings.schedule_assignment'),
+        (error as Error).message || this.localize('common.load_failed'),
+      );
     } finally {
       this._assigning_in_progress = 0;
     }
@@ -615,7 +630,10 @@ export class SchedulerEditCard extends SubscribeMixin(LitElement) {
   async importSchedule(file: File): Promise<void> {
     if (!this.schedule || this.editMode || !allow_edit(this.hass!, this.config)) return;
     try {
-      if (file.size > 1024 * 1024) throw new ScheduleImportError('Schedule file is too large.', 'ui.common.upload_file_too_large', {name: file.name});
+      if (file.size > 1024 * 1024)
+        throw new ScheduleImportError('Schedule file is too large.', 'ui.common.upload_file_too_large', {
+          name: file.name,
+        });
       const draft = importScheduleFile(await file.text(), this.schedule);
       this._tempSchedule = this.convertLoadedSchedule(draft);
       this.resetHistory(this._tempSchedule);

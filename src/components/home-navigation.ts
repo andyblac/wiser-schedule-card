@@ -40,15 +40,15 @@ export class HomeNavigation extends LitElement {
             aria-label=${this.localize('wiser.actions.export_all')}
             ?disabled=${!this.canExport}
             @click=${() => {
-                if (this.canExport)
-                  this.dispatchEvent(new CustomEvent('exportAllSchedulesClick', { bubbles: true, composed: true }));
-              }}
+              if (this.canExport)
+                this.dispatchEvent(new CustomEvent('exportAllSchedulesClick', { bubbles: true, composed: true }));
+            }}
           >
             <ha-icon .icon=${'mdi:archive-arrow-down-outline'}></ha-icon>
           </button>`
         : ''
     }${
-      (this.active === 'tariffs' || this.active === 'smart')
+      this.active === 'tariffs' || this.active === 'smart'
         ? ''
         : html`<button
             class="tool"
@@ -57,9 +57,9 @@ export class HomeNavigation extends LitElement {
             aria-label=${this.localize('wiser.actions.add_schedule')}
             ?disabled=${!this.canAdd || this.active !== 'schedules'}
             @click=${() => {
-          if (this.canAdd && this.active === 'schedules')
-            this.dispatchEvent(new CustomEvent('addScheduleClick', { bubbles: true, composed: true }));
-        }}
+              if (this.canAdd && this.active === 'schedules')
+                this.dispatchEvent(new CustomEvent('addScheduleClick', { bubbles: true, composed: true }));
+            }}
           >
             <ha-icon .icon=${'mdi:plus'}></ha-icon>
           </button>`

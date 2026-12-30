@@ -64,7 +64,8 @@ export class ScheduleCopyCard extends LitElement {
       <div>
         <div>${this.localize('wiser.headings.copy_schedule')}</div>
         <div class="schedule-info">
-          <span class="sub-heading">${this.localize('wiser.headings.schedule_type')}:</span> ${scheduleTypeLabel(this.hass, this.schedule.Type, this.schedule.SubType)}
+          <span class="sub-heading">${this.localize('wiser.headings.schedule_type')}:</span>
+          ${scheduleTypeLabel(this.hass, this.schedule.Type, this.schedule.SubType)}
         </div>
         <div class="schedule-info">
           <span class="sub-heading">${this.localize('wiser.headings.schedule_id')}:</span> ${this.schedule.Id}

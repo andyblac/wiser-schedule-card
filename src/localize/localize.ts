@@ -133,27 +133,39 @@ export function ensureTranslations(hass: HomeAssistant | undefined): Promise<voi
   entry = { localizers: [] };
   languages.set(language, entry);
   const current = entry;
-  const fragments = [...new Set(Object.values(nativeKeys)
-    .map(key => /^ui\.panel\.([^.]+)\./.exec(key)?.[1])
-    .filter((fragment): fragment is string => !!fragment && fragment !== 'app'))];
-  const domains = [...new Set(Object.values(nativeKeys)
-    .map(key => /^component\.([^.]+)\.entity_component\./.exec(key)?.[1])
-    .filter((domain): domain is string => !!domain))];
+  const fragments = [
+    ...new Set(
+      Object.values(nativeKeys)
+        .map((key) => /^ui\.panel\.([^.]+)\./.exec(key)?.[1])
+        .filter((fragment): fragment is string => !!fragment && fragment !== 'app'),
+    ),
+  ];
+  const domains = [
+    ...new Set(
+      Object.values(nativeKeys)
+        .map((key) => /^component\.([^.]+)\.entity_component\./.exec(key)?.[1])
+        .filter((domain): domain is string => !!domain),
+    ),
+  ];
   const requests: Promise<NativeLocalize | undefined>[] = [];
   if (native.loadFragmentTranslation) {
-    requests.push(...fragments.map(fragment => Promise.resolve().then(() => native.loadFragmentTranslation!(fragment))));
+    requests.push(
+      ...fragments.map((fragment) => Promise.resolve().then(() => native.loadFragmentTranslation!(fragment))),
+    );
   }
   if (native.loadBackendTranslation) {
     requests.push(Promise.resolve().then(() => native.loadBackendTranslation!('entity_component', domains)));
     requests.push(Promise.resolve().then(() => native.loadBackendTranslation!('entity', ['wiser'])));
   }
-  current.promise = Promise.all(requests).then(results => {
-    current.localizers = results.filter((value): value is NativeLocalize => typeof value === 'function');
-  }).catch(error => {
-    // Retry on a later HA update; retain the original diagnostic in English.
-    console.error('Unable to load Home Assistant schedule translations', error);
-    current.promise = undefined;
-  });
+  current.promise = Promise.all(requests)
+    .then((results) => {
+      current.localizers = results.filter((value): value is NativeLocalize => typeof value === 'function');
+    })
+    .catch((error) => {
+      // Retry on a later HA update; retain the original diagnostic in English.
+      console.error('Unable to load Home Assistant schedule translations', error);
+      current.promise = undefined;
+    });
   return current.promise;
 }
 
@@ -183,7 +195,8 @@ export function localizeForHass(hass: HomeAssistant | undefined, key: string, se
     let translated = hass?.localize?.(nativeKey) || '';
     if ((!translated || translated === nativeKey) && hass) {
       const loaded = translationLoads.get(hass.connection || hass)?.get(translationLanguage(hass));
-      translated = loaded?.localizers.map(lookup => lookup(nativeKey)).find(value => !!value && value !== nativeKey) || '';
+      translated =
+        loaded?.localizers.map((lookup) => lookup(nativeKey)).find((value) => !!value && value !== nativeKey) || '';
     }
     if (translated === nativeKey) translated = '';
     return search && replace ? translated.replace(search, replace) : translated;

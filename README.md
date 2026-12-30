@@ -60,7 +60,6 @@ Times follow Home Assistant’s timezone and time-format preferences, including 
 
 The tariff view is available with Wiser Home 2027.01.0 on supported hubs that supply tariff data. The tariff button is disabled when data is unavailable. Connection errors show a retry action; missing intervals have an explicit empty state.
 
-
 ### Tariff history
 
 Choose **History** and use Home Assistant’s native History date/time range picker, including its presets and previous/next range buttons. History shows the entire selected range in one continuous stepped chart, with local dates and times on its axis and in the interval table. Historical currency changes remain separate to avoid combining different units on one price axis. History uses the selected hub’s current-price sensor, discovered through its registry metadata, so renaming the entity is supported. The sensor must have been recorded in Home Assistant; the card cannot reconstruct prices from before recording began.
@@ -101,7 +100,7 @@ npm ci
 npm run build
 ```
 
-The build checks TypeScript and writes `dist/wiser-schedule-card.js`. It does not reformat source files. Dependencies are pinned by the committed lockfile.
+The build runs Prettier before checking TypeScript and writing `dist/wiser-schedule-card.js`. Local builds apply formatting automatically. CI checks the committed source and stops if it needs formatting. Dependencies are pinned by the committed lockfile.
 
 ```sh
 npm start             # Watch source; serve the bundle at http://127.0.0.1:5000

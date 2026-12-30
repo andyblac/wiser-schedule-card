@@ -24,7 +24,8 @@ export function loadHaControls(): Promise<void> {
       const host = window as Window & {
         loadCardHelpers?: () => Promise<{ createCardElement(config: unknown): HTMLElement }>;
       };
-      if (!host.loadCardHelpers) throw new HaControlsLoadError('Home Assistant controls are not available yet. Please retry.');
+      if (!host.loadCardHelpers)
+        throw new HaControlsLoadError('Home Assistant controls are not available yet. Please retry.');
       const helpers = await host.loadCardHelpers();
       const card = helpers.createCardElement({ type: 'entities', entities: [] });
       const cardClass = card.constructor as typeof HTMLElement & { getConfigElement?: () => Promise<HTMLElement> };
